@@ -19,6 +19,9 @@
 #'   one winner/loser outcome per row. The default `"auto"` preserves the
 #'   earlier interface: the object type determines the representation and
 #'   `count` must be specified explicitly for aggregated rows.
+#'   A square matrix supplied as `"edgelist"` or `"matches"` triggers a warning
+#'   and is validated as a win-count matrix. With `"matches"`, a column named
+#'   `"count"` (other than the winner or loser column) is ignored with a warning.
 #'
 #' @return An object of class `btsbm_pairwise_data`.
 #' @export
@@ -33,12 +36,31 @@ as_bt_data <- function(wins, item_labels = NULL, winner = "winner",
   if (format == "matrix" && !is.matrix(wins)) {
     stop("`format = 'matrix'` requires a square win-count matrix.", call. = FALSE)
   }
+  if (format %in% c("edgelist", "matches")) {
+    # A square data frame can still be a valid edge or match table.
+    outcome_columns <- all(c(winner, loser) %in% names(wins))
+    if (is.data.frame(wins) && nrow(wins) == ncol(wins) &&
+        !outcome_columns && all(vapply(wins, is.numeric, logical(1)))) {
+      wins <- as.matrix(wins)
+    }
+    if (is.matrix(wins) && nrow(wins) == ncol(wins)) {
+      warning("`format = '", format, "'` expects a data frame of outcomes. ",
+              "Interpreting the square input as `format = 'matrix'`.",
+              call. = FALSE)
+      format <- "matrix"
+    }
+  }
   if (format %in% c("edgelist", "matches") && !is.data.frame(wins)) {
     stop("`format = '", format, "'` requires a data frame.", call. = FALSE)
   }
   if (format == "edgelist" && is.null(count)) count <- "count"
   if (format == "matches" && !is.null(count)) {
     stop("`format = 'matches'` records one outcome per row; omit `count`.", call. = FALSE)
+  }
+  if (format == "matches" && "count" %in% names(wins) &&
+      !"count" %in% c(winner, loser)) {
+    warning("`format = 'matches'` ignores the `count` column and counts one win per row. ",
+            "Use `format = 'edgelist'` for aggregated counts.", call. = FALSE)
   }
   if (is.data.frame(wins)) {
     return(.bt_data_from_edges(wins, item_labels, winner, loser, count))

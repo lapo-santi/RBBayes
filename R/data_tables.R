@@ -51,22 +51,35 @@ as.data.frame.btsbm_ranking_data <- function(x, row.names = NULL,
 #' `wins / matches`, or `NA` if it has no comparisons. These summaries do not
 #' adjust for the strengths of the opponents.
 #'
-#' @param pairwise Validated pairwise data from [as_bt_data()].
+#' @param .data,pairwise Validated pairwise data from [as_bt_data()].
+#' @param ... Additional arguments. This method takes no additional arguments.
 #' @return A data frame with `item`, `matches`, `wins`, `losses` and `win_rate`.
+#' @details `pairwise_summary()` is retained for compatibility.
+#' @name summarise_pairwise_data
 #' @export
 #' @examples
-#' pairwise_summary(tennis_toy())
-pairwise_summary <- function(pairwise) {
-  if (!inherits(pairwise, "btsbm_pairwise_data")) {
-    stop("`pairwise` must be created by as_bt_data().", call. = FALSE)
+#' summarise(tennis_toy())
+summarise.btsbm_pairwise_data <- function(.data, ...) {
+  if (...length() > 0L) {
+    stop("Supply only the paired-comparison object to `summarise()`.",
+         call. = FALSE)
   }
-  wins <- rowSums(pairwise$wins)
-  losses <- colSums(pairwise$wins)
+  wins <- rowSums(.data$wins)
+  losses <- colSums(.data$wins)
   matches <- wins + losses
   data.frame(
-    item = pairwise$item_labels,
+    item = .data$item_labels,
     matches = unname(matches), wins = unname(wins), losses = unname(losses),
     win_rate = ifelse(matches > 0, wins / matches, NA_real_),
     row.names = NULL
   )
+}
+
+#' @rdname summarise_pairwise_data
+#' @export
+pairwise_summary <- function(pairwise) {
+  if (!inherits(pairwise, "btsbm_pairwise_data")) {
+    stop("`pairwise` must be created by as_bt_data().", call. = FALSE)
+  }
+  summarise(pairwise)
 }

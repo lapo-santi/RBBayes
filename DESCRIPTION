@@ -36,6 +36,7 @@ Depends:
   R (>= 4.3)
 LinkingTo: Rcpp
 Imports:
+    graphics,
     stats,
     Rcpp,
     dplyr,

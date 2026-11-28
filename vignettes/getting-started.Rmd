@@ -56,7 +56,7 @@ Before fitting a model, inspect the observed outcomes. Darker cells identify
 frequent wins by the row player over the column player.
 
 ```{r observed-outcomes, fig.height=5}
-plot_pairwise_outcomes(tennis)
+plot(tennis, format = "adjacency")
 ```
 
 This plot is descriptive: it does not yet account for uncertainty or combine

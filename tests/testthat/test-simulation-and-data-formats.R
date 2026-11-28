@@ -36,11 +36,27 @@ test_that("BT-SBM simulation accepts unequal block sizes and preserves legacy dr
   expect_error(simulate_data("bt-sbm", n_blocks = 2, latent_strength = c(1, 2, 3)), "one positive")
 })
 
+test_that("individual simulated matches recover the same wins for both models", {
+  for (model in c("bt", "bt-sbm")) {
+    matches <- simulate_data(model, matches_per_pair = 3, seed = 17,
+                             format = "matches")
+    direct <- simulate_data(model, matches_per_pair = 3, seed = 17)
+    truth <- attr(matches, "truth")
+    expect_named(matches, c("winner", "loser"))
+    expect_identical(truth, attr(direct, "truth"))
+    expect_equal(nrow(matches), sum(direct$wins))
+    expect_equal(as_bt_data(matches, format = "matches",
+                            item_labels = truth$item)$wins, direct$wins)
+  }
+})
+
 test_that("explicit data formats distinguish aggregated counts and individual matches", {
   edges <- data.frame(winner = c("A", "B"), loser = c("B", "A"), count = c(7, 3))
   aggregate <- as_bt_data(edges, format = "edgelist")
   expect_equal(aggregate$wins["A", "B"], 7)
-  expect_equal(as_bt_data(edges, format = "matches")$wins["A", "B"], 1)
+  expect_warning(matches <- as_bt_data(edges, format = "matches"), "ignores")
+  expect_equal(matches$wins["A", "B"], 1)
+  expect_no_warning(as_bt_data(edges[, 1:2], format = "matches"))
   expect_equal(as_bt_data(edges)$wins["A", "B"], 1) # Legacy default is preserved.
   expect_identical(as_bt_data(edges, count = "count"), aggregate)
   renamed <- edges
@@ -48,7 +64,11 @@ test_that("explicit data formats distinguish aggregated counts and individual ma
   expect_identical(as_bt_data(renamed, format = "edgelist", winner = "win",
                               loser = "lose", count = "frequency"), aggregate)
   expect_error(as_bt_data(edges, format = "matrix"), "matrix")
-  expect_error(as_bt_data(aggregate$wins, format = "edgelist"), "data frame")
+  expect_warning(from_matrix <- as_bt_data(aggregate$wins, format = "edgelist"),
+                 "format = 'matrix'")
+  expect_identical(from_matrix, aggregate)
+  expect_warning(as_bt_data(as.data.frame(aggregate$wins), format = "edgelist"),
+                 "format = 'matrix'")
   expect_error(as_bt_data(edges, format = "matches", count = "count"), "omit")
   expect_error(as_bt_data(edges[, 1:2], format = "edgelist"), "existing")
 })
@@ -56,8 +76,15 @@ test_that("explicit data formats distinguish aggregated counts and individual ma
 test_that("pairwise plotting dispatches on class and reorders without changing counts", {
   wins <- matrix(c(0, 1, 0, 5, 0, 3, 2, 0, 0), 3, byrow = TRUE)
   data <- as_bt_data(wins, item_labels = c("A", "B", "C"))
-  original <- plot_pairwise_outcomes(data, reorder = FALSE)
-  sorted <- plot_pairwise_outcomes(data, reorder = TRUE)
+  original <- plot(data, format = "adjacency", reorder = FALSE)
+  sorted <- plot(data, format = "adjacency", reorder = TRUE)
+  expect_equal(plot_pairwise_outcomes(data, reorder = TRUE)$data, sorted$data)
+  winrate <- plot(data, format = "winrate")
+  expect_s3_class(winrate, "ggplot")
+  expect_equal(winrate$data, summarise(data))
+  expect_equal(levels(rlang::eval_tidy(winrate$mapping$y, winrate$data)),
+               c("A", "C", "B"))
+  expect_error(plot(data, format = "positions"), "adjacency")
   expect_equal(levels(original$data$loser), c("A", "B", "C"))
   expect_equal(levels(sorted$data$loser), c("B", "C", "A"))
   for (i in data$item_labels) for (j in data$item_labels) {
@@ -65,7 +92,8 @@ test_that("pairwise plotting dispatches on class and reorders without changing c
     expect_equal(sorted$data$wins[cell], data$wins[i, j])
   }
   fit <- fit_model(data, bt_model(), mcmc_control(iter = 12, warmup = 6, seed = 1))
-  expect_equal(plot_pairwise_outcomes(fit, reorder = TRUE)$data, sorted$data)
+  expect_equal(plot(fit, format = "adjacency", reorder = TRUE)$data, sorted$data)
+  expect_equal(plot(fit, format = "winrate")$data, winrate$data)
   sparse <- matrix(0, 4, 4)
   sparse[1:3, 1:3] <- wins
   sparse <- as_bt_data(sparse, item_labels = c("A", "B", "C", "Unplayed"))

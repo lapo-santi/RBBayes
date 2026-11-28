@@ -12,7 +12,7 @@ simulate_data(
   matches_per_pair = 20L,
   item_labels = NULL,
   seed = NULL,
-  format = c("data", "edgelist", "matrix")
+  format = c("data", "edgelist", "matrix", "matches")
 )
 }
 \arguments{
@@ -36,12 +36,16 @@ retains the fictional tennis names used by \code{\link[=tennis_tiered_toy]{tenni
 \item{seed}{Integer random seed, or NULL to use the current random state.}
 
 \item{format}{Output representation: validated \code{"data"} (default), an
-aggregated \code{"edgelist"}, or a win-count \code{"matrix"}.}
+aggregated \code{"edgelist"}, a win-count \code{"matrix"}, or \code{"matches"} with
+one winner/loser outcome per row. Pass the same format to \code{\link[=as_bt_data]{as_bt_data()}}
+to convert any of the three raw representations.}
 }
 \value{
 Synthetic data in the requested representation. The \code{"truth"}
 attribute records generating item strengths, and block memberships for
-BT--SBM. Edge lists include both directions and zero counts.
+BT--SBM. Edge lists include both directions and zero counts. Match rows
+are grouped by winner and loser. To retain the simulated item order when
+converting match rows, pass \code{attr(matches, "truth")$item} as \code{item_labels}.
 }
 \description{
 Generate synthetic paired comparisons from a standard Bradley--Terry model

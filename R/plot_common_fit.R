@@ -228,29 +228,31 @@ plot_mcmc_traces <- function(fit, quantities = NULL) {
 #' items commonly appear near the top of observed rankings. It is not adjusted
 #' for uncertainty or latent grouping.
 #'
-#' @param rankings A btsbm_ranking_data object created by as_rankings().
+#' @param x,rankings A `btsbm_ranking_data` object created by [as_rankings()].
+#' @param ... Reserved for method extensions.
+#' @param format `"positions"` plots item counts by reported rank position.
 #'
 #' @return A ggplot object.
+#' @name plot_ranking_data
+#' @importFrom graphics plot
 #' @export
 #' @examples
-#' plot_ranking_positions(sushi_toy(n_rankings = 10))
-plot_ranking_positions <- function(rankings) {
+#' plot(sushi_toy(n_rankings = 10), format = "positions")
+plot.btsbm_ranking_data <- function(x, ..., format = "positions") {
+  match.arg(format, "positions")
   .require_ggplot2()
-  if (!inherits(rankings, "btsbm_ranking_data")) {
-    stop("'rankings' must be created by as_rankings().", call. = FALSE)
-  }
-  ranking_matrix <- rankings$rankings
+  ranking_matrix <- x$rankings
   count_matrix <- matrix(
-    0L, nrow = rankings$n_items, ncol = ncol(ranking_matrix),
-    dimnames = list(rankings$item_labels, paste0("Position ", seq_len(ncol(ranking_matrix))))
+    0L, nrow = x$n_items, ncol = ncol(ranking_matrix),
+    dimnames = list(x$item_labels, paste0("Position ", seq_len(ncol(ranking_matrix))))
   )
   for (position in seq_len(ncol(ranking_matrix))) {
     count_matrix[, position] <- tabulate(
-      ranking_matrix[, position], nbins = rankings$n_items
+      ranking_matrix[, position], nbins = x$n_items
     )
   }
   plot_data <- expand.grid(
-    item = rankings$item_labels,
+    item = x$item_labels,
     position = colnames(count_matrix),
     KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE
   )
@@ -274,67 +276,71 @@ plot_ranking_positions <- function(rankings) {
     ggplot2::theme(panel.grid = ggplot2::element_blank())
 }
 
-#' Plot observed pairwise win counts
+#' @rdname plot_ranking_data
+#' @export
+plot_ranking_positions <- function(rankings) {
+  if (!inherits(rankings, "btsbm_ranking_data")) {
+    stop("'rankings' must be created by as_rankings().", call. = FALSE)
+  }
+  plot(rankings, format = "positions")
+}
+
+#' Plot observed paired comparisons
 #'
-#' This descriptive heatmap is useful before fitting a Bradley--Terry model.
-#' Rows are winners and columns are losers; it displays the number of observed
-#' wins, not a fitted probability.
+#' The adjacency heatmap shows observed win counts, with winners on the rows
+#' and losers on the columns. The win-rate plot orders items by their observed
+#' overall win rate and draws a reference line at 0.5.
 #'
-#' This S3 generic dispatches on the class of `pairwise`. The data method
-#' plots validated pairwise observations; the fitted-model method extracts
-#' the observed data from a BT fit. Neither displays fitted probabilities.
-#'
-#' @param pairwise A `btsbm_pairwise_data` object created by [as_bt_data()],
-#'   or a BT `btsbm_fit`.
-#' @param reorder Logical. If TRUE, order both axes by decreasing observed
+#' @param x Validated pairwise data from [as_bt_data()], or a `btsbm_fit`
+#'   whose observed data determine the available formats.
+#' @param format `"adjacency"` (default for pairwise data) or `"winrate"`.
+#'   Fits with ranking data also support `"positions"`.
+#' @param pairwise Validated pairwise data or a BT fit, for the compatibility
+#'   function `plot_pairwise_outcomes()`.
+#' @param reorder Logical. For adjacency plots, TRUE orders both axes by decreasing observed
 #'   overall win rate (total wins divided by total comparisons). Ties retain
-#'   input order; items with no comparisons are placed last. FALSE (default)
-#'   preserves the input item order. This is descriptive ordering, not an
-#'   estimate of model strengths or latent blocks.
-#' @param ... Reserved for method extensions.
+#'   input order; items with no comparisons are placed last. FALSE preserves
+#'   the input item order.
+#' @param z_hat Optional item partition for a block-ordered adjacency plot of
+#'   a fitted BT--SBM. See [plot_ordered_adjacency()].
+#' @param ... Additional arguments for [plot_ordered_adjacency()] when
+#'   `z_hat` is supplied.
 #'
 #' @return A ggplot object.
+#' @name plot_pairwise_data
 #' @export
 #' @examples
-#' plot_pairwise_outcomes(tennis_toy())
-#' plot_pairwise_outcomes(tennis_toy(), reorder = TRUE)
-plot_pairwise_outcomes <- function(pairwise, reorder = FALSE, ...) {
-  UseMethod("plot_pairwise_outcomes")
-}
-
-#' @rdname plot_pairwise_outcomes
-#' @export
-plot_pairwise_outcomes.default <- function(pairwise, reorder = FALSE, ...) {
-  stop("'pairwise' must be created by as_bt_data(), or be a fitted BT model.", call. = FALSE)
-}
-
-#' @rdname plot_pairwise_outcomes
-#' @export
-plot_pairwise_outcomes.btsbm_fit <- function(pairwise, reorder = FALSE, ...) {
-  if (pairwise$model$likelihood != "bt") {
-    stop("A fitted model must use the BT likelihood to plot pairwise outcomes.", call. = FALSE)
-  }
-  plot_pairwise_outcomes(pairwise$data, reorder = reorder, ...)
-}
-
-#' @rdname plot_pairwise_outcomes
-#' @export
-plot_pairwise_outcomes.btsbm_pairwise_data <- function(pairwise, reorder = FALSE, ...) {
+#' plot(tennis_toy(), format = "adjacency", reorder = TRUE)
+#' plot(tennis_toy(), format = "winrate")
+plot.btsbm_pairwise_data <- function(x, ..., format = c("adjacency", "winrate"),
+                                    reorder = FALSE) {
+  format <- match.arg(format)
   .require_ggplot2()
+  if (format == "winrate") {
+    return(
+      ggplot2::ggplot(summarise(x), ggplot2::aes(
+        x = .data$win_rate, y = stats::reorder(.data$item, .data$win_rate)
+      )) +
+        ggplot2::geom_point(colour = "#0072B2", size = 2, na.rm = TRUE) +
+        ggplot2::geom_vline(xintercept = 0.5, linetype = "dashed", colour = "grey50") +
+        ggplot2::labs(x = "Overall win rate", y = NULL,
+                      title = "Overall win rate of each player") +
+        ggplot2::theme_minimal()
+    )
+  }
   if (!is.logical(reorder) || length(reorder) != 1L || is.na(reorder)) {
     stop("`reorder` must be TRUE or FALSE.", call. = FALSE)
   }
-  labels <- pairwise$item_labels
+  labels <- x$item_labels
   if (reorder) {
-    comparisons <- rowSums(pairwise$wins + t(pairwise$wins))
-    win_rate <- rowSums(pairwise$wins) / comparisons
+    win_rate <- summarise(x)$win_rate
     labels <- labels[order(-win_rate, na.last = TRUE)]
   }
   plot_data <- expand.grid(
     winner = labels, loser = labels,
     KEEP.OUT.ATTRS = FALSE, stringsAsFactors = FALSE
   )
-  plot_data$wins <- as.vector(pairwise$wins[labels, labels, drop = FALSE])
+  plot_data$wins <- as.vector(x$wins[labels, labels, drop = FALSE])
   plot_data$winner <- factor(plot_data$winner, levels = rev(labels))
   plot_data$loser <- factor(plot_data$loser, levels = labels)
 
@@ -355,4 +361,41 @@ plot_pairwise_outcomes.btsbm_pairwise_data <- function(pairwise, reorder = FALSE
       axis.text.x = ggplot2::element_text(angle = 45, hjust = 1),
       panel.grid = ggplot2::element_blank()
     )
+}
+
+#' @rdname plot_pairwise_data
+#' @export
+plot.btsbm_fit <- function(x, ..., format = NULL, z_hat = NULL) {
+  if (!is.null(z_hat)) {
+    match.arg(format, "adjacency")
+    return(plot_ordered_adjacency(x, z_hat = z_hat, ...))
+  }
+  plot(x$data, ..., format = format)
+}
+
+#' @rdname plot_pairwise_data
+#' @export
+plot_pairwise_outcomes <- function(pairwise, reorder = FALSE, ...) {
+  UseMethod("plot_pairwise_outcomes")
+}
+
+#' @rdname plot_pairwise_data
+#' @export
+plot_pairwise_outcomes.default <- function(pairwise, reorder = FALSE, ...) {
+  stop("'pairwise' must be created by as_bt_data(), or be a fitted BT model.", call. = FALSE)
+}
+
+#' @rdname plot_pairwise_data
+#' @export
+plot_pairwise_outcomes.btsbm_fit <- function(pairwise, reorder = FALSE, ...) {
+  if (pairwise$model$likelihood != "bt") {
+    stop("A fitted model must use the BT likelihood to plot pairwise outcomes.", call. = FALSE)
+  }
+  plot_pairwise_outcomes(pairwise$data, reorder = reorder, ...)
+}
+
+#' @rdname plot_pairwise_data
+#' @export
+plot_pairwise_outcomes.btsbm_pairwise_data <- function(pairwise, reorder = FALSE, ...) {
+  plot(pairwise, format = "adjacency", reorder = reorder)
 }

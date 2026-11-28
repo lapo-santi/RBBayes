@@ -33,7 +33,10 @@ integers. Self-comparisons are rejected.}
 \code{"edgelist"} for aggregated winner/loser/count rows, or \code{"matches"} for
 one winner/loser outcome per row. The default \code{"auto"} preserves the
 earlier interface: the object type determines the representation and
-\code{count} must be specified explicitly for aggregated rows.}
+\code{count} must be specified explicitly for aggregated rows.
+A square matrix supplied as \code{"edgelist"} or \code{"matches"} triggers a warning
+and is validated as a win-count matrix. With \code{"matches"}, a column named
+\code{"count"} (other than the winner or loser column) is ignored with a warning.}
 }
 \value{
 An object of class \code{btsbm_pairwise_data}.

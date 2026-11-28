@@ -52,7 +52,10 @@ test_that("common fit plots support PL data and MCMC diagnostics", {
     mcmc_control(iter = 18, warmup = 9, seed = 104)
   )
 
-  expect_s3_class(plot_ranking_positions(rankings), "ggplot")
+  positions <- plot(rankings, format = "positions")
+  expect_s3_class(positions, "ggplot")
+  expect_equal(positions$data, plot_ranking_positions(rankings)$data)
+  expect_error(plot(rankings, format = "adjacency"), "positions")
   expect_s3_class(plot_strength_summary(fit), "ggplot")
   expect_s3_class(plot_rank_intervals(fit), "ggplot")
   expect_s3_class(plot_posterior_similarity(fit, target = "item"), "ggplot")

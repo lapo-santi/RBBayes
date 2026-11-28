@@ -135,6 +135,6 @@ Check that the installed package has the teaching interface:
 ```r
 library(RBBayes)
 packageVersion("RBBayes")
-stopifnot(all(c("simulate_data", "pairwise_summary") %in%
+stopifnot(all(c("simulate_data", "summarise") %in%
               getNamespaceExports("RBBayes")))
 ```

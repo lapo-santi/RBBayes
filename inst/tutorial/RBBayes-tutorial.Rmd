@@ -166,7 +166,7 @@ Use `format = "matches"` when each row is one match outcome, or
 are added and self-comparisons are rejected. The earlier explicit
 `count = "count"` interface remains supported, but is not needed here.
 
-`as_tibble(tennis)` supplies a standard edge-list table. `pairwise_summary(tennis)`
+`as_tibble(tennis)` supplies a standard edge-list table. `summarise(tennis)`
 returns one row per player with matches, wins, losses and observed win rate,
 including unobserved players with an `NA` win rate. This avoids repeating
 matrix reshaping and summation code. Observed win rates do not adjust for
@@ -177,19 +177,14 @@ opponent strength.
 Before fitting anything, look at the raw outcomes.
 
 ```{r eda-table}
-player_table <- pairwise_summary(tennis) |> # One row per player.
+player_table <- summarise(tennis) |> # One row per player.
   as_tibble() |>
   arrange(desc(win_rate))                   # Order by observed win rate.
 player_table |> slice_head(n = 6) |> knitr::kable(digits = 3)
 ```
 
 ```{r eda-winrate, fig.height = 5}
-ggplot(player_table, aes(x = win_rate, y = reorder(item, win_rate))) +
-  geom_point(colour = "#0072B2", size = 2) +
-  geom_vline(xintercept = 0.5, linetype = "dashed", colour = "grey50") +
-  labs(x = "Overall win rate", y = NULL,
-       title = "Overall win rate of each player") +
-  theme_minimal()
+plot(tennis, format = "winrate")
 ```
 
 Win rates provide a descriptive ordering before any model is fitted. Here
@@ -197,20 +192,20 @@ the generating strengths are individual values, so we do not interpret gaps
 as evidence of generating blocks.
 
 ```{r eda-matrix, fig.height = 6.5}
-plot_pairwise_outcomes(tennis, reorder = FALSE)
+plot(tennis, format = "adjacency", reorder = FALSE)
 ```
 
 With `reorder = FALSE`, both axes retain the input item order.
 
 This illustrates R's S3 object-oriented interface. `tennis` has class
-`btsbm_pairwise_data`. The generic `plot_pairwise_outcomes()` selects its
+`btsbm_pairwise_data`. The generic `plot()` selects its
 method for that class. A class identifies a kind of object; its methods
 implement operations on that kind of object. The corresponding BT-fit method
 extracts the observed data from a fitted model. Both methods plot observed
 counts, not fitted probabilities.
 
 ```{r eda-matrix-ordered, fig.height = 6.5}
-plot_pairwise_outcomes(tennis, reorder = TRUE)
+plot(tennis, format = "adjacency", reorder = TRUE)
 ```
 
 With `reorder = TRUE`, both axes are sorted by decreasing observed overall
@@ -577,7 +572,7 @@ tibble(item = names(x_hat), estimated_block = unname(x_hat)) |>
 Now redraw the outcome matrix with players ordered by their estimated block:
 
 ```{r ordered-adjacency, fig.height = 6.5}
-plot_ordered_adjacency(sbm_fit, x_hat, clean_fun = NULL)
+plot(sbm_fit, format = "adjacency", z_hat = x_hat, clean_fun = NULL)
 ```
 
 This plot uses the new BT--SBM dataset and orders its observations by the
@@ -785,7 +780,7 @@ Unlike the synthetic league, most pairs never met: the data contain
 of possible pairs. The model links comparisons through common opponents.
 
 ```{r atp-eda-plots, fig.height = 4}
-atp_players <- pairwise_summary(atp_data) |> # Reuse the player-level summary.
+atp_players <- summarise(atp_data) |> # Reuse the player-level summary.
   as_tibble() |>
   mutate(last_rank = players$last_rank)      # Metadata share the input item order.
 ggplot(atp_players, aes(matches)) +
@@ -857,7 +852,7 @@ names(atp_x)[atp_x == 1]          # the top tier
 ```
 
 ```{r atp-adjacency, fig.height = 8, fig.width = 9}
-plot_ordered_adjacency(atp_fit, atp_x, clean_fun = NULL)
+plot(atp_fit, format = "adjacency", z_hat = atp_x, clean_fun = NULL)
 ```
 
 Do the estimated tiers agree with the official rankings?
@@ -966,7 +961,7 @@ The long table contains reported positions only. Unreported items in a top-five
 ranking are below the reported items, but their exact positions are unknown.
 
 ```{r pl-positions, fig.height = 5}
-plot_ranking_positions(sushi)
+plot(sushi, format = "positions")
 ```
 
 ### Explore variation across rankings

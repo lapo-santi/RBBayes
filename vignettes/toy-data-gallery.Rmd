@@ -36,7 +36,7 @@ The first question is simply: which player beat which opponent most often?
 
 ```{r tennis-data}
 tennis <- tennis_toy(matches_per_pair = 8, seed = 1)
-plot_pairwise_outcomes(tennis)
+plot(tennis, format = "adjacency")
 ```
 
 Fit a BT--SBM if players may belong to broad tiers.
@@ -66,7 +66,7 @@ occur near the top of the reported rankings.
 
 ```{r sushi-data}
 sushi <- sushi_toy(n_rankings = 30, rank_length = 5, seed = 3)
-plot_ranking_positions(sushi)
+plot(sushi, format = "positions")
 ```
 
 Then estimate item strengths and their uncertainty.
@@ -95,7 +95,7 @@ of ranking rows rather than groups of items.
 
 ```{r eurovision-data}
 votes <- eurovision_toy(n_rankings = 30, rank_length = 5, seed = 5)
-plot_ranking_positions(votes)
+plot(votes, format = "positions")
 ```
 
 ```{r eurovision-fit}

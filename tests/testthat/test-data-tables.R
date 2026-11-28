@@ -7,7 +7,10 @@ test_that("long comparison tables preserve counts, labels and isolated items", {
   expect_false(any(edges$winner == edges$loser))
   expect_equal(as_bt_data(edges, item_labels = data$item_labels,
                           format = "edgelist")$wins, wins)
-  totals <- pairwise_summary(data)
+  totals <- summarise(data)
+  expect_identical(dplyr::summarise(data), totals)
+  expect_identical(pairwise_summary(pairwise = data), totals)
+  expect_error(summarise(data, total = sum(wins)), "only the paired-comparison object")
   expect_equal(totals$item, c("Z", "A", "unplayed"))
   expect_equal(totals$wins, c(3, 2, 0))
   expect_equal(totals$losses, c(2, 3, 0))
@@ -16,6 +19,7 @@ test_that("long comparison tables preserve counts, labels and isolated items", {
   expect_equal(sum(totals$matches), 2 * sum(edges$count))
   expect_equal(as.data.frame(dplyr::as_tibble(data)), edges)
   expect_error(pairwise_summary(wins), "as_bt_data")
+  expect_equal(summarise(edges, total = sum(count))$total, sum(edges$count))
 })
 
 test_that("ranking tables retain row identities and top-m censoring", {

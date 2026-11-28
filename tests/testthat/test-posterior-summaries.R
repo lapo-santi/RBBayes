@@ -37,7 +37,9 @@ test_that("partition summaries, credible ball and K table are coherent", {
   expect_equal(nrow(stab), length(unique(z_hat)))
   expect_true(all(stab$together <= 1 - stab$split + 1e-12))
   expect_s3_class(plot_credible_ball(cb), "ggplot")
-  expect_s3_class(suppressWarnings(plot_ordered_adjacency(fit)), "ggplot")
+  adjacency <- suppressWarnings(plot(fit, format = "adjacency", z_hat = z_hat))
+  expect_s3_class(adjacency, "ggplot")
+  expect_equal(adjacency$data, suppressWarnings(plot_ordered_adjacency(fit, z_hat))$data)
   expect_s3_class(plot_posterior_similarity(fit), "ggplot")
 })
 

@@ -3,7 +3,7 @@
 
 #' @importFrom stats dbinom rgamma rbinom runif
 
-#' @importFrom dplyr mutate group_by summarise arrange desc left_join pull
+#' @importFrom dplyr mutate group_by arrange desc left_join pull
 #' @importFrom ggplot2 ggplot aes geom_tile labs theme_minimal theme element_text
 #' @importFrom ggplot2 element_blank scale_fill_gradient scale_y_discrete guide_axis
 #' @importFrom ggplot2 coord_fixed geom_vline geom_hline geom_pointrange
@@ -13,3 +13,7 @@
 #'@importFrom tidyr pivot_longer
 #'@importFrom scales percent
 NULL
+
+#' @importFrom dplyr summarise
+#' @export
+dplyr::summarise

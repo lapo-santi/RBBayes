@@ -8,9 +8,10 @@
 * `as_bt_data()` accepts explicit `format = "matrix"`, `"edgelist"` and
   `"matches"` inputs. Aggregated edge lists use the standard `count` column
   without requiring `count = "count"`; the default preserves the earlier API.
-* `plot_pairwise_outcomes()` now dispatches on pairwise-data and BT-fit classes.
-  `reorder = TRUE` sorts both axes by observed win rate; `FALSE` retains input
-  order. The heatmap always shows observed counts.
+* `summarise()` returns one row per item for paired-comparison data.
+* `plot()` supports `format = "winrate"` and `"adjacency"` for paired
+  comparisons and `format = "positions"` for rankings. Adjacency plots can
+  order items by win rate or by the estimated partition of a fitted BT--SBM.
 
 * Declared optional plotting and vignette prerequisites for no-Suggests checks.
 * Removed a deprecated matrix-attribute assignment from the Gibbs sampler.

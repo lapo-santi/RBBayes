@@ -25,10 +25,14 @@
 #'   retains the fictional tennis names used by [tennis_tiered_toy()].
 #' @param seed Integer random seed, or NULL to use the current random state.
 #' @param format Output representation: validated `"data"` (default), an
-#'   aggregated `"edgelist"`, or a win-count `"matrix"`.
+#'   aggregated `"edgelist"`, a win-count `"matrix"`, or `"matches"` with
+#'   one winner/loser outcome per row. Pass the same format to [as_bt_data()]
+#'   to convert any of the three raw representations.
 #' @return Synthetic data in the requested representation. The `"truth"`
 #'   attribute records generating item strengths, and block memberships for
-#'   BT--SBM. Edge lists include both directions and zero counts.
+#'   BT--SBM. Edge lists include both directions and zero counts. Match rows
+#'   are grouped by winner and loser. To retain the simulated item order when
+#'   converting match rows, pass `attr(matches, "truth")$item` as `item_labels`.
 #' @export
 #' @examples
 #' edges <- simulate_data("bt", latent_strength = c(A = 8, B = 3, C = 1),
@@ -39,7 +43,7 @@
 simulate_data <- function(model = c("bt", "bt-sbm"), latent_strength = NULL,
                           n_blocks = NULL, players_per_block = 5L,
                           matches_per_pair = 20L, item_labels = NULL,
-                          seed = NULL, format = c("data", "edgelist", "matrix")) {
+                          seed = NULL, format = c("data", "edgelist", "matrix", "matches")) {
   model <- match.arg(model)
   format <- match.arg(format)
   if (is.null(latent_strength)) {
@@ -64,6 +68,7 @@ simulate_data <- function(model = c("bt", "bt-sbm"), latent_strength = NULL,
                                        true_block = truth$item_cluster,
                                        true_strength = truth$item_strength)
     if (format == "data") return(data)
+    if (format == "matches") return(.bt_simulated_matches(data, attr(data, "truth")))
     wins <- data$wins
     attr(wins, "truth") <- attr(data, "truth")
     return(wins)
@@ -100,6 +105,7 @@ simulate_data <- function(model = c("bt", "bt-sbm"), latent_strength = NULL,
   wins <- wins[item_order, item_order, drop = FALSE]
   data <- as_bt_data(wins, item_labels = labels)
   truth <- data.frame(item = labels, true_strength = unname(latent_strength[item_order]))
+  if (format == "matches") return(.bt_simulated_matches(data, truth))
   if (format == "edgelist") {
     index <- which(row(wins) != col(wins), arr.ind = TRUE)
     index <- index[order(index[, 1], index[, 2]), , drop = FALSE]
@@ -110,4 +116,16 @@ simulate_data <- function(model = c("bt", "bt-sbm"), latent_strength = NULL,
   }
   attr(data, "truth") <- truth
   data
+}
+
+.bt_simulated_matches <- function(data, truth) {
+  wins <- data$wins
+  pairs <- which(wins > 0, arr.ind = TRUE)
+  counts <- wins[pairs]
+  matches <- data.frame(
+    winner = rep.int(data$item_labels[pairs[, 1L]], counts),
+    loser = rep.int(data$item_labels[pairs[, 2L]], counts)
+  )
+  attr(matches, "truth") <- truth
+  matches
 }

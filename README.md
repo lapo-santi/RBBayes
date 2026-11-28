@@ -73,7 +73,7 @@ behave alike, and whether the sampler has settled down.
 
 ```r
 # For ranking data, first inspect which items tend to occur near the top.
-plot_ranking_positions(rankings)
+plot(rankings, format = "positions")
 
 # Summarise item strength with an uncertainty interval.
 plot_strength_summary(fit_pl)
@@ -175,7 +175,9 @@ pairwise$wins[1:4, 1:4]
 
 # Standard BT: supply one strength per item, without defining blocks.
 individual <- simulate_data("bt", latent_strength = c(A = 8, B = 3, C = 1), seed = 1)
-plot_pairwise_outcomes(individual, reorder = TRUE)
+summarise(individual)
+plot(individual, format = "winrate")
+plot(individual, format = "adjacency", reorder = TRUE)
 
 # For one outcome per row, use format = "matches".
 # Custom column names and a full, ordered item universe can be supplied:
