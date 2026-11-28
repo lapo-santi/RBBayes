@@ -19,7 +19,7 @@ most often?
 ``` r
 
 tennis <- tennis_toy(matches_per_pair = 8, seed = 1)
-plot_pairwise_outcomes(tennis)
+plot(tennis, format = "adjacency")
 ```
 
 ![](toy-data-gallery_files/figure-html/tennis-data-1.png)
@@ -62,7 +62,7 @@ items occur near the top of the reported rankings.
 ``` r
 
 sushi <- sushi_toy(n_rankings = 30, rank_length = 5, seed = 3)
-plot_ranking_positions(sushi)
+plot(sushi, format = "positions")
 ```
 
 ![](toy-data-gallery_files/figure-html/sushi-data-1.png)
@@ -104,7 +104,7 @@ is about groups of ranking rows rather than groups of items.
 ``` r
 
 votes <- eurovision_toy(n_rankings = 30, rank_length = 5, seed = 5)
-plot_ranking_positions(votes)
+plot(votes, format = "positions")
 ```
 
 ![](toy-data-gallery_files/figure-html/eurovision-data-1.png)

@@ -88,7 +88,7 @@ outcome. The first question is simply: which player beat which opponent
 most often?</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tennis</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/tennis_toy.html">tennis_toy</a></span><span class="op">(</span>matches_per_pair <span class="op">=</span> <span class="fl">8</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_pairwise_outcomes.html">plot_pairwise_outcomes</a></span><span class="op">(</span><span class="va">tennis</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">tennis</span>, format <span class="op">=</span> <span class="st">"adjacency"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="toy-data-gallery_files/figure-html/tennis-data-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 <p>Fit a BT–SBM if players may belong to broad tiers.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -116,7 +116,7 @@ tier.</p>
 items occur near the top of the reported rankings.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sushi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sushi_toy.html">sushi_toy</a></span><span class="op">(</span>n_rankings <span class="op">=</span> <span class="fl">30</span>, rank_length <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_ranking_positions.html">plot_ranking_positions</a></span><span class="op">(</span><span class="va">sushi</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sushi</span>, format <span class="op">=</span> <span class="st">"positions"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="toy-data-gallery_files/figure-html/sushi-data-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 <p>Then estimate item strengths and their uncertainty.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
@@ -143,7 +143,7 @@ from two different voting profiles. Use a PL mixture when the question
 is about groups of ranking rows rather than groups of items.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">votes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/eurovision_toy.html">eurovision_toy</a></span><span class="op">(</span>n_rankings <span class="op">=</span> <span class="fl">30</span>, rank_length <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_ranking_positions.html">plot_ranking_positions</a></span><span class="op">(</span><span class="va">votes</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">votes</span>, format <span class="op">=</span> <span class="st">"positions"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="toy-data-gallery_files/figure-html/eurovision-data-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mixture_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_model.html">fit_model</a></span><span class="op">(</span></span>

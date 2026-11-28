@@ -14,10 +14,13 @@
   inputs. Aggregated edge lists use the standard `count` column without
   requiring `count = "count"`; the default preserves the earlier API.
 
-- [`plot_pairwise_outcomes()`](https://lapo-santi.github.io/RBBayes/reference/plot_pairwise_outcomes.md)
-  now dispatches on pairwise-data and BT-fit classes. `reorder = TRUE`
-  sorts both axes by observed win rate; `FALSE` retains input order. The
-  heatmap always shows observed counts.
+- [`summarise()`](https://dplyr.tidyverse.org/reference/summarise.html)
+  returns one row per item for paired-comparison data.
+
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) supports
+  `format = "winrate"` and `"adjacency"` for paired comparisons and
+  `format = "positions"` for rankings. Adjacency plots can order items
+  by win rate or by the estimated partition of a fitted BT–SBM.
 
 - Declared optional plotting and vignette prerequisites for no-Suggests
   checks.

@@ -98,7 +98,10 @@ integers. Self-comparisons are rejected.</p></dd>
 <code>"edgelist"</code> for aggregated winner/loser/count rows, or <code>"matches"</code> for
 one winner/loser outcome per row. The default <code>"auto"</code> preserves the
 earlier interface: the object type determines the representation and
-<code>count</code> must be specified explicitly for aggregated rows.</p></dd>
+<code>count</code> must be specified explicitly for aggregated rows.
+A square matrix supplied as <code>"edgelist"</code> or <code>"matches"</code> triggers a warning
+and is validated as a win-count matrix. With <code>"matches"</code>, a column named
+<code>"count"</code> (other than the winner or loser column) is ignored with a warning.</p></dd>
 
 </dl></div>
     <div class="section level2">

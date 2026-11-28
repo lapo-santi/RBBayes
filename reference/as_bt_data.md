@@ -48,7 +48,11 @@ as_bt_data(
   `"edgelist"` for aggregated winner/loser/count rows, or `"matches"`
   for one winner/loser outcome per row. The default `"auto"` preserves
   the earlier interface: the object type determines the representation
-  and `count` must be specified explicitly for aggregated rows.
+  and `count` must be specified explicitly for aggregated rows. A square
+  matrix supplied as `"edgelist"` or `"matches"` triggers a warning and
+  is validated as a win-count matrix. With `"matches"`, a column named
+  `"count"` (other than the winner or loser column) is ignored with a
+  warning.
 
 ## Value
 

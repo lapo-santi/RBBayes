@@ -73,7 +73,7 @@ probability lambda_i / (lambda_i + lambda_j) that item i wins.</p>
 <span>  matches_per_pair <span class="op">=</span> <span class="fl">20L</span>,</span>
 <span>  item_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"data"</span>, <span class="st">"edgelist"</span>, <span class="st">"matrix"</span><span class="op">)</span></span>
+<span>  format <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"data"</span>, <span class="st">"edgelist"</span>, <span class="st">"matrix"</span>, <span class="st">"matches"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -116,14 +116,18 @@ retains the fictional tennis names used by <code><a href="tennis_tiered_toy.html
 
 <dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
 <dd><p>Output representation: validated <code>"data"</code> (default), an
-aggregated <code>"edgelist"</code>, or a win-count <code>"matrix"</code>.</p></dd>
+aggregated <code>"edgelist"</code>, a win-count <code>"matrix"</code>, or <code>"matches"</code> with
+one winner/loser outcome per row. Pass the same format to <code><a href="as_bt_data.html">as_bt_data()</a></code>
+to convert any of the three raw representations.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>Synthetic data in the requested representation. The <code>"truth"</code>
 attribute records generating item strengths, and block memberships for
-BT–SBM. Edge lists include both directions and zero counts.</p>
+BT–SBM. Edge lists include both directions and zero counts. Match rows
+are grouped by winner and loser. To retain the simulated item order when
+converting match rows, pass <code>attr(matches, "truth")$item</code> as <code>item_labels</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

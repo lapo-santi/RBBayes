@@ -18,7 +18,7 @@ simulate_data(
   matches_per_pair = 20L,
   item_labels = NULL,
   seed = NULL,
-  format = c("data", "edgelist", "matrix")
+  format = c("data", "edgelist", "matrix", "matches")
 )
 ```
 
@@ -61,13 +61,19 @@ simulate_data(
 - format:
 
   Output representation: validated `"data"` (default), an aggregated
-  `"edgelist"`, or a win-count `"matrix"`.
+  `"edgelist"`, a win-count `"matrix"`, or `"matches"` with one
+  winner/loser outcome per row. Pass the same format to
+  [`as_bt_data()`](https://lapo-santi.github.io/RBBayes/reference/as_bt_data.md)
+  to convert any of the three raw representations.
 
 ## Value
 
 Synthetic data in the requested representation. The `"truth"` attribute
 records generating item strengths, and block memberships for BT–SBM.
-Edge lists include both directions and zero counts.
+Edge lists include both directions and zero counts. Match rows are
+grouped by winner and loser. To retain the simulated item order when
+converting match rows, pass `attr(matches, "truth")$item` as
+`item_labels`.
 
 ## Details
 

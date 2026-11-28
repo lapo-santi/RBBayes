@@ -55,7 +55,6 @@
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/mcmc_interoperability.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/nfl_quarterbacks_2014.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/orthodontics_excerpt_2009.html</loc></url>
-<url><loc>https://lapo-santi.github.io/RBBayes/reference/pairwise_summary.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/partition_moves.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/partition_point_estimate.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/partition_prior.html</loc></url>
@@ -72,11 +71,11 @@
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/plot_lambda_uncertainty.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/plot_mcmc_traces.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/plot_ordered_adjacency.html</loc></url>
-<url><loc>https://lapo-santi.github.io/RBBayes/reference/plot_pairwise_outcomes.html</loc></url>
+<url><loc>https://lapo-santi.github.io/RBBayes/reference/plot_pairwise_data.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/plot_posterior_similarity.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/plot_prob_stronger.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/plot_rank_intervals.html</loc></url>
-<url><loc>https://lapo-santi.github.io/RBBayes/reference/plot_ranking_positions.html</loc></url>
+<url><loc>https://lapo-santi.github.io/RBBayes/reference/plot_ranking_data.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/plot_strength_summary.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/posterior_K_table.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/posterior_similarity.html</loc></url>
@@ -87,10 +86,12 @@
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/prior_sample_K.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/prior_variance_K.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/prob_stronger.html</loc></url>
+<url><loc>https://lapo-santi.github.io/RBBayes/reference/reexports.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/relabel_by_lambda.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/sample_from_BTSBM.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/simulate_data.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/strength_summary.html</loc></url>
+<url><loc>https://lapo-santi.github.io/RBBayes/reference/summarise_pairwise_data.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/summary.btsbm_fit.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/sushi_toy.html</loc></url>
 <url><loc>https://lapo-santi.github.io/RBBayes/reference/tennis_tiered_toy.html</loc></url>

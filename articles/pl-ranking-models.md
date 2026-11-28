@@ -48,7 +48,7 @@ each position; it is not yet a fitted model.
 
 ``` r
 
-plot_ranking_positions(sushi)
+plot(sushi, format = "positions")
 ```
 
 ![](pl-ranking-models_files/figure-html/ranking-positions-1.png)

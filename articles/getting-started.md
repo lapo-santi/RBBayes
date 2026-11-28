@@ -46,7 +46,7 @@ identify frequent wins by the row player over the column player.
 
 ``` r
 
-plot_pairwise_outcomes(tennis)
+plot(tennis, format = "adjacency")
 ```
 
 ![](getting-started_files/figure-html/observed-outcomes-1.png)

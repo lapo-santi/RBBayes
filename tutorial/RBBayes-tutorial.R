@@ -26,24 +26,19 @@ tennis <- as_bt_data(edges, format = "edgelist")
 tennis
 
 # ---- eda-table ----
-player_table <- pairwise_summary(tennis) |> # One row per player.
+player_table <- summarise(tennis) |> # One row per player.
   as_tibble() |>
   arrange(desc(win_rate))                   # Order by observed win rate.
 player_table |> slice_head(n = 6) |> knitr::kable(digits = 3)
 
 # ---- eda-winrate ----
-ggplot(player_table, aes(x = win_rate, y = reorder(item, win_rate))) +
-  geom_point(colour = "#0072B2", size = 2) +
-  geom_vline(xintercept = 0.5, linetype = "dashed", colour = "grey50") +
-  labs(x = "Overall win rate", y = NULL,
-       title = "Overall win rate of each player") +
-  theme_minimal()
+plot(tennis, format = "winrate")
 
 # ---- eda-matrix ----
-plot_pairwise_outcomes(tennis, reorder = FALSE)
+plot(tennis, format = "adjacency", reorder = FALSE)
 
 # ---- eda-matrix-ordered ----
-plot_pairwise_outcomes(tennis, reorder = TRUE)
+plot(tennis, format = "adjacency", reorder = TRUE)
 
 # ---- fit-bt ----
 bt_fit <- fit_model(
@@ -177,7 +172,7 @@ tibble(item = names(x_hat), estimated_block = unname(x_hat)) |>
   knitr::kable()                             # Display a cross-tabulation.
 
 # ---- ordered-adjacency ----
-plot_ordered_adjacency(sbm_fit, x_hat, clean_fun = NULL)
+plot(sbm_fit, format = "adjacency", z_hat = x_hat, clean_fun = NULL)
 
 # ---- assign-K4 ----
 plot_assignment_probabilities(sbm_fit, k_show = 4, clean_fun = NULL)
@@ -270,7 +265,7 @@ atp_overview <- tibble(
 atp_overview |> knitr::kable()
 
 # ---- atp-eda-plots ----
-atp_players <- pairwise_summary(atp_data) |> # Reuse the player-level summary.
+atp_players <- summarise(atp_data) |> # Reuse the player-level summary.
   as_tibble() |>
   mutate(last_rank = players$last_rank)      # Metadata share the input item order.
 ggplot(atp_players, aes(matches)) +
@@ -321,7 +316,7 @@ table(atp_x)
 names(atp_x)[atp_x == 1]          # the top tier
 
 # ---- atp-adjacency ----
-plot_ordered_adjacency(atp_fit, atp_x, clean_fun = NULL)
+plot(atp_fit, format = "adjacency", z_hat = atp_x, clean_fun = NULL)
 
 # ---- atp-vs-ranking ----
 set.seed(201)                               # Reproduce the horizontal jitter.
@@ -373,7 +368,7 @@ positions <- as_tibble(sushi)                 # One reported item-position per r
 positions |> slice_head(n = 5) |> knitr::kable() # The first respondent's top five.
 
 # ---- pl-positions ----
-plot_ranking_positions(sushi)
+plot(sushi, format = "positions")
 
 # ---- pl-profile-counts ----
 set_A <- c("egg", "shrimp", "cucumber_roll", "inari") # Fixed teaching contrast.

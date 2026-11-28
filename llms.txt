@@ -326,9 +326,6 @@ model.* *The Annals of Applied Statistics*, 20(2), 1766–1787.
 - [`orthodontics_excerpt_2009()`](https://lapo-santi.github.io/RBBayes/reference/orthodontics_excerpt_2009.md)
   : Orthodontics ranking-and-covariate excerpt
 
-- [`pairwise_summary()`](https://lapo-santi.github.io/RBBayes/reference/pairwise_summary.md)
-  : Summarise observed outcomes for each item
-
 - [`partition_moves()`](https://lapo-santi.github.io/RBBayes/reference/partition_moves.md)
   : Set partition-move controls
 
@@ -377,8 +374,10 @@ model.* *The Annals of Applied Statistics*, 20(2), 1766–1787.
 - [`plot_ordered_adjacency()`](https://lapo-santi.github.io/RBBayes/reference/plot_ordered_adjacency.md)
   : Plot the observed outcomes ordered by the estimated blocks
 
-- [`plot_pairwise_outcomes()`](https://lapo-santi.github.io/RBBayes/reference/plot_pairwise_outcomes.md)
-  : Plot observed pairwise win counts
+- [`plot(`*`<btsbm_pairwise_data>`*`)`](https://lapo-santi.github.io/RBBayes/reference/plot_pairwise_data.md)
+  [`plot(`*`<btsbm_fit>`*`)`](https://lapo-santi.github.io/RBBayes/reference/plot_pairwise_data.md)
+  [`plot_pairwise_outcomes()`](https://lapo-santi.github.io/RBBayes/reference/plot_pairwise_data.md)
+  : Plot observed paired comparisons
 
 - [`plot_posterior_similarity()`](https://lapo-santi.github.io/RBBayes/reference/plot_posterior_similarity.md)
   : Plot the posterior similarity of items or rankings
@@ -389,7 +388,8 @@ model.* *The Annals of Applied Statistics*, 20(2), 1766–1787.
 - [`plot_rank_intervals()`](https://lapo-santi.github.io/RBBayes/reference/plot_rank_intervals.md)
   : Plot posterior rank intervals
 
-- [`plot_ranking_positions()`](https://lapo-santi.github.io/RBBayes/reference/plot_ranking_positions.md)
+- [`plot(`*`<btsbm_ranking_data>`*`)`](https://lapo-santi.github.io/RBBayes/reference/plot_ranking_data.md)
+  [`plot_ranking_positions()`](https://lapo-santi.github.io/RBBayes/reference/plot_ranking_data.md)
   : Plot how often items appear at each ranking position
 
 - [`plot_strength_summary()`](https://lapo-santi.github.io/RBBayes/reference/plot_strength_summary.md)
@@ -434,6 +434,10 @@ model.* *The Annals of Applied Statistics*, 20(2), 1766–1787.
 
 - [`strength_summary()`](https://lapo-santi.github.io/RBBayes/reference/strength_summary.md)
   : Summarise posterior item strengths with credible intervals
+
+- [`summarise(`*`<btsbm_pairwise_data>`*`)`](https://lapo-santi.github.io/RBBayes/reference/summarise_pairwise_data.md)
+  [`pairwise_summary()`](https://lapo-santi.github.io/RBBayes/reference/summarise_pairwise_data.md)
+  : Summarise observed outcomes for each item
 
 - [`summary(`*`<btsbm_fit>`*`)`](https://lapo-santi.github.io/RBBayes/reference/summary.btsbm_fit.md)
   : Summarise an RBBayes fit
