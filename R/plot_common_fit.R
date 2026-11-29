@@ -299,8 +299,8 @@ plot_ranking_positions <- function(rankings) {
 #'   function `plot_pairwise_outcomes()`.
 #' @param reorder Logical. For adjacency plots, TRUE orders both axes by decreasing observed
 #'   overall win rate (total wins divided by total comparisons). Ties retain
-#'   input order; items with no comparisons are placed last. FALSE preserves
-#'   the input item order.
+#'   input order; items with no comparisons are placed last. FALSE (the default)
+#'   preserves the input item order.
 #' @param z_hat Optional item partition for a block-ordered adjacency plot of
 #'   a fitted BT--SBM. See [plot_ordered_adjacency()].
 #' @param ... Additional arguments for [plot_ordered_adjacency()] when

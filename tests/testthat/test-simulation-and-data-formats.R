@@ -50,6 +50,42 @@ test_that("individual simulated matches recover the same wins for both models", 
   }
 })
 
+test_that("both simulation models preserve sparse schedules across formats", {
+  items <- LETTERS[1:4]
+  schedule <- matrix(0L, 4, 4, dimnames = list(items, items))
+  schedule["A", "B"] <- schedule["B", "A"] <- 100L
+  schedule["B", "C"] <- schedule["C", "B"] <- 10L
+  reordered <- schedule[rev(items), items]
+
+  for (model in c("bt", "bt-sbm")) {
+    args <- list(model = model, item_labels = items,
+                 matches_per_pair = reordered, seed = 17)
+    if (model == "bt") args$latent_strength <- c(484, 396, 99, 1)
+    if (model == "bt-sbm") args$players_per_block <- 1L
+    data <- do.call(simulate_data, args)
+    expect_equal(data$wins + t(data$wins), schedule[data$item_labels, data$item_labels])
+
+    for (format in c("edgelist", "matrix", "matches")) {
+      raw <- do.call(simulate_data, c(args, list(format = format)))
+      expect_identical(attr(raw, "truth"), attr(data, "truth"))
+      restored <- as_bt_data(raw, format = format, item_labels = data$item_labels)
+      attr(restored$wins, "truth") <- NULL
+      expect_equal(restored$wins, data$wins)
+    }
+
+    args$matches_per_pair <- unname(schedule)
+    expect_identical(do.call(simulate_data, args), data)
+
+    args$matches_per_pair[1, 2] <- 0L
+    expect_error(do.call(simulate_data, args), "symmetric with a zero diagonal")
+    args$matches_per_pair <- schedule[1:3, 1:3]
+    expect_error(do.call(simulate_data, args), "one row and column per item")
+    args$matches_per_pair <- schedule
+    colnames(args$matches_per_pair) <- NULL
+    expect_error(do.call(simulate_data, args), "Both axes")
+  }
+})
+
 test_that("explicit data formats distinguish aggregated counts and individual matches", {
   edges <- data.frame(winner = c("A", "B"), loser = c("B", "A"), count = c(7, 3))
   aggregate <- as_bt_data(edges, format = "edgelist")
@@ -76,7 +112,7 @@ test_that("explicit data formats distinguish aggregated counts and individual ma
 test_that("pairwise plotting dispatches on class and reorders without changing counts", {
   wins <- matrix(c(0, 1, 0, 5, 0, 3, 2, 0, 0), 3, byrow = TRUE)
   data <- as_bt_data(wins, item_labels = c("A", "B", "C"))
-  original <- plot(data, format = "adjacency", reorder = FALSE)
+  original <- plot(data, format = "adjacency")
   sorted <- plot(data, format = "adjacency", reorder = TRUE)
   expect_equal(plot_pairwise_outcomes(data, reorder = TRUE)$data, sorted$data)
   winrate <- plot(data, format = "winrate")

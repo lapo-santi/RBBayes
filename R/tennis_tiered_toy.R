@@ -1,8 +1,12 @@
 #' Simulate a tiered twenty-player tennis league
 #'
-#' Simulate a complete league with user-specified block strengths and sizes.
+#' Simulate a league with user-specified block strengths, sizes and schedule.
 #' A common random permutation shuffles both axes.
-#' @param matches_per_pair Positive integer number of matches for each pair.
+#' @param matches_per_pair A positive integer for a common match count, or a
+#'   square, symmetric matrix of non-negative integer counts with a zero
+#'   diagonal. Zero means the pair does not play. An unnamed matrix follows the
+#'   player order before shuffling. A named matrix must label both axes with the
+#'   player names and is aligned by those names.
 #' @param seed Integer random seed, or NULL to use the current random state.
 #' @param n_blocks Positive integer number of generating blocks.
 #' @param latent_strength Positive vector with one strength per generating block.
@@ -40,12 +44,6 @@ tennis_tiered_toy <- function(matches_per_pair = 20L, seed = 101L,
   block_sizes <- rep(players_per_block, length.out = n_blocks)
   n_players <- sum(block_sizes)
   if (n_players < 2) stop("At least two players are required.", call. = FALSE)
-  if (length(matches_per_pair) != 1L || !is.numeric(matches_per_pair) ||
-      !is.finite(matches_per_pair) || matches_per_pair < 1 ||
-      matches_per_pair != floor(matches_per_pair)) {
-    stop("`matches_per_pair` must be one positive integer.", call. = FALSE)
-  }
-  if (!is.null(seed)) set.seed(seed)
   player_names <- c("Alex Vale", "Ben Holt", "Cara Reed", "Dan Moss",
                     "Ella Shaw", "Finn Lake", "Gina West", "Hugo Dale",
                     "Isla Kent", "Jack Ford", "Kira Lane", "Leo Wood",
@@ -61,16 +59,11 @@ tennis_tiered_toy <- function(matches_per_pair = 20L, seed = 101L,
       anyNA(player_names) || anyDuplicated(player_names) || any(!nzchar(player_names))) {
     stop("`item_labels` must give one unique non-empty name per player.", call. = FALSE)
   }
+  schedule <- .bt_match_schedule(matches_per_pair, player_names)
+  if (!is.null(seed)) set.seed(seed)
   true_block <- sample(rep(seq_len(n_blocks), times = block_sizes))
   true_strength <- latent_strength[true_block]
-  wins <- matrix(0L, n_players, n_players)
-  for (i in seq_len(n_players - 1L)) {
-    for (j in (i + 1L):n_players) {
-      probability <- true_strength[i] / (true_strength[i] + true_strength[j])
-      wins[i, j] <- rbinom(1, matches_per_pair, probability)
-      wins[j, i] <- matches_per_pair - wins[i, j]
-    }
-  }
+  wins <- .bt_simulate_wins(true_strength, schedule)
   # Apply the same random permutation to both axes to retain item alignment.
   item_order <- sample(seq_along(player_names))
   tennis <- as_bt_data(wins[item_order, item_order],

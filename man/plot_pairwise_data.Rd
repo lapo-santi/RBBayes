@@ -34,8 +34,8 @@ Fits with ranking data also support \code{"positions"}.}
 
 \item{reorder}{Logical. For adjacency plots, TRUE orders both axes by decreasing observed
 overall win rate (total wins divided by total comparisons). Ties retain
-input order; items with no comparisons are placed last. FALSE preserves
-the input item order.}
+input order; items with no comparisons are placed last. FALSE (the default)
+preserves the input item order.}
 
 \item{z_hat}{Optional item partition for a block-ordered adjacency plot of
 a fitted BT--SBM. See \code{\link[=plot_ordered_adjacency]{plot_ordered_adjacency()}}.}

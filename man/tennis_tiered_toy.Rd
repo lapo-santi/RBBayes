@@ -15,7 +15,11 @@ tennis_tiered_toy(
 )
 }
 \arguments{
-\item{matches_per_pair}{Positive integer number of matches for each pair.}
+\item{matches_per_pair}{A positive integer for a common match count, or a
+square, symmetric matrix of non-negative integer counts with a zero
+diagonal. Zero means the pair does not play. An unnamed matrix follows the
+player order before shuffling. A named matrix must label both axes with the
+player names and is aligned by those names.}
 
 \item{seed}{Integer random seed, or NULL to use the current random state.}
 
@@ -37,7 +41,7 @@ A btsbm_pairwise_data object, or an edge-list data frame, with generating groups
 stored in its truth attribute. All observations are synthetic.
 }
 \description{
-Simulate a complete league with user-specified block strengths and sizes.
+Simulate a league with user-specified block strengths, sizes and schedule.
 A common random permutation shuffles both axes.
 }
 \examples{
