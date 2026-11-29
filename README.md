@@ -2,24 +2,35 @@
 
 [![R-CMD-check](https://github.com/lapo-santi/RBBayes/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/lapo-santi/RBBayes/actions/workflows/R-CMD-check.yaml)
 
-Bayesian Bradley--Terry and Plackett--Luce models for paired comparisons and
-rankings, including latent item blocks and respondent-profile mixtures.
-
-The development version also includes an initial Plackett--Luce interface for
-strict complete and top-`m` rankings: validated ranking data, simple PL, and
-item-block PL--SBM fitting, ranking mixtures, and joint ranking/item latent
-block models. The mixture and LBM currently use clear R reference kernels;
-the PLuce C++ kernels remain a planned performance upgrade.
+RBBayes fits Bayesian Bradley–Terry models for paired comparisons and
+Plackett–Luce models for complete and top-`m` rankings. It supports latent item
+blocks, mixtures of rankings, and joint clustering of rankings and items.
 
 ## Installation
 
-RBBayes is being prepared for its first CRAN release. Install the development
-version from GitHub using the `remotes` package:
+Once RBBayes is released on CRAN, use the prebuilt package on macOS or Windows.
+Compatible binaries include the compiled C++ code, so you can skip the build tools.
 
 ```r
-# Development version
-remotes::install_github("lapo-santi/RBBayes")
+install.packages("RBBayes", type = "binary")
 ```
+
+On Linux, CRAN typically supplies the source package. With the system build
+tools installed, use `install.packages("RBBayes")`.
+
+### Developer installation
+
+Before the CRAN release, or to test unreleased changes, use the GitHub source
+build. Follow the [developer setup guide](https://lapo-santi.github.io/RBBayes/tutorial.html#developer-build-from-source)
+for the compiler tools.
+
+```r
+install.packages("remotes")
+remotes::install_github("lapo-santi/RBBayes", upgrade = "never")
+```
+
+To edit the C++ code, clone the repository, edit the files in `src/`, then run
+`remotes::install_local(".", upgrade = "never")` from the repository root in R.
 
 ## Minimal example
 

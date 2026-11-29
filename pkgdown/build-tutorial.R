@@ -57,13 +57,9 @@ main <- function() {
   parse(text = script)
   writeLines(script, file.path(assets, "RBBayes-tutorial.R"))
 
-  install <- c(
-    "# Run once in RStudio's R Console after installing the system build tools.",
-    'install.packages(c("remotes", "knitr", "rmarkdown"))',
-    'remotes::install_github("lapo-santi/RBBayes", upgrade = "never")', "",
-    "# Recommended for the diagnostic and partition-search sections:",
-    'install.packages(c("coda", "bayesplot", "salso"))'
-  )
+  install <- c("# Run once in the RStudio Console after the CRAN release.",
+               chunks[["install"]], "", chunks[["install-optional"]])
+  parse(text = install)
   writeLines(install, file.path(assets, "install-packages.R"))
 
   # The project file makes the extracted folder the student's working directory.
@@ -77,13 +73,14 @@ main <- function() {
                "UseSpacesForTab: Yes", "NumSpacesForTab: 2"),
              file.path(project, "RBBayes-tutorial.Rproj"))
   writeLines(c("RBBayes course files", "",
-               "1. Install R and RStudio, plus Rtools (Windows) or Xcode Command Line Tools (macOS).",
+               "1. Install R and RStudio. On macOS and Windows, use the CRAN binaries.",
                "2. Extract this folder and open RBBayes-tutorial.Rproj in RStudio.",
                "3. Run getwd() in the R Console: it should show this extracted folder.",
-               "4. Open install-packages.R and run its commands once, with internet access.",
+               "4. After the CRAN release, run install-packages.R once, with internet access.",
                "5. Open RBBayes-tutorial.Rmd and run its labelled chunks in order.",
                "   Or open RBBayes-tutorial.R for the plain-script version.", "",
-               "Full setup, worked output and troubleshooting:",
+               "For installation before the CRAN release, see Developer setup on the tutorial page.",
+               "Full setup and worked output:",
                "https://lapo-santi.github.io/RBBayes/tutorial.html"),
              file.path(project, "README.txt"))
   zipfile <- file.path(normalizePath(assets), "RBBayes-tutorial.zip")
@@ -98,7 +95,8 @@ main <- function() {
   fenced <- function(code) paste(c("```r", code, "```"), collapse = "\n")
   combine <- function(labels) unlist(lapply(labels, function(label) c(chunks[[label]], "")))
   replacements <- list(
-    "<!-- INSTALL_CODE -->" = fenced(install[1:3]),
+    "<!-- INSTALL_CODE -->" = fenced(chunks[["install"]]),
+    "<!-- INSTALL_OPTIONAL_CODE -->" = fenced(chunks[["install-optional"]]),
     "<!-- BT_CODE -->" = fenced(combine(c("simulate", "as-bt-data", "fit-bt", "bt-strength"))),
     "<!-- BTSBM_CODE -->" = fenced(combine(c("simulate-sbm", "fit-sbm", "K-table"))),
     "<!-- PL_CODE -->" = fenced(combine(c("pl-data", "pl-fit", "pl-strength")))

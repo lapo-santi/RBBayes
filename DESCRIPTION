@@ -21,12 +21,12 @@ Authors@R:
                     affiliation = "University College Dublin")
       )
     )
-Description: Implements Bayesian inference for Bradley–Terry paired-comparison
-    models and Plackett–Luce ranking models with optional latent item blocks.
-    Provides Gibbs-type Markov chain Monte Carlo samplers, posterior relabelling, diagnostics, and
-    visualisation utilities for skill clusters and block interaction strengths.
-    Useful for applications in sports analytics, psychometrics, preference
-    learning, and ranking problems with latent group structures. 
+Description: Fits Bayesian Bradley–Terry models for paired comparisons and
+    Plackett–Luce models for complete and top-m rankings. The models support
+    latent item blocks, mixtures of rankings, and joint clustering of rankings
+    and items. Provides Markov chain Monte Carlo samplers, posterior relabelling,
+    diagnostics, and plots of item strengths and partitions. Applications include
+    sports analytics, psychometrics, and preference learning.
     Santi and Friel (2026) <doi:10.1214/26-AOAS2193>.
 License: GPL (>= 3)
 Encoding: UTF-8
