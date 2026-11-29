@@ -66,7 +66,7 @@
   <main id="main" class="col-md-9"><div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p><strong>RBBayes</strong> provides one public architecture for Bayesian Bradley–Terry (BT) models for paired comparisons and Plackett–Luce (PL) models for rankings. Both likelihoods can be combined with latent block structures.</p>
+<p><strong>RBBayes</strong> fits Bayesian Bradley–Terry (BT) models for paired comparisons and Plackett–Luce (PL) models for complete and top-<code>m</code> rankings. It supports latent item blocks, mixtures of rankings, and joint clustering of rankings and items.</p>
 <p>The package provides:</p>
 <ol style="list-style-type: decimal">
 <li><p>Validated pairwise and ranking data objects</p></li>
@@ -175,12 +175,16 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Install the development version from GitHub:</p>
+<p>Once RBBayes is released on CRAN, install the prebuilt package on macOS or Windows. Compatible binaries include the compiled C++ code.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("devtools")</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"lapo-santi/RBBayes"</span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/lapo-santi/RBBayes" class="external-link">RBBayes</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"RBBayes"</span>, type <span class="op">=</span> <span class="st">"binary"</span><span class="op">)</span></span></code></pre></div>
+<p>On Linux, use <code>install.packages("RBBayes")</code> with the system build tools installed.</p>
+<div class="section level3">
+<h3 id="developer-installation">Developer installation<a class="anchor" aria-label="anchor" href="#developer-installation"></a>
+</h3>
+<p>Before the CRAN release, or to edit and rebuild the C++ code, follow the <a href="tutorial.html#developer-build-from-source">developer setup guide</a>.</p>
 <hr>
+</div>
 </div>
 <div class="section level2">
 <h2 id="minimal-example">Minimal Example<a class="anchor" aria-label="anchor" href="#minimal-example"></a>

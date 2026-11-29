@@ -1,6 +1,6 @@
-# Run once in RStudio's R Console after installing the system build tools.
-install.packages(c("remotes", "knitr", "rmarkdown"))
-remotes::install_github("lapo-santi/RBBayes", upgrade = "never")
+# Run once in the RStudio Console after the CRAN release.
+package_type <- if (.Platform$pkgType == "source") "source" else "binary"
+install.packages(c("RBBayes", "knitr", "rmarkdown"), type = package_type)
 
-# Recommended for the diagnostic and partition-search sections:
-install.packages(c("coda", "bayesplot", "salso"))
+# Optional packages for diagnostics and partition search.
+install.packages(c("coda", "bayesplot", "salso"), type = package_type)

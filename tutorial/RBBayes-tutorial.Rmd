@@ -20,16 +20,19 @@ knitr::opts_chunk$set(
 
 # Setup
 
-Open the RStudio project and run the labelled chunks in order. Run the installation chunk once. See the [setup guide](https://lapo-santi.github.io/RBBayes/tutorial.html) for build tools.
+Open the RStudio project and run the labelled chunks in order. Run the installation chunk once after RBBayes is released on CRAN. On macOS and Windows, it requests prebuilt binaries.
 
 ```{r install, eval = FALSE}
-install.packages(c("remotes", "ggplot2", "knitr", "rmarkdown"))
-remotes::install_github("lapo-santi/RBBayes")
-
-# Optional: coda and bayesplot enable their sections; salso enables its
-# partition search (a built-in search is used when salso is absent).
-install.packages(c("coda", "bayesplot", "salso"))
+package_type <- if (.Platform$pkgType == "source") "source" else "binary"
+install.packages(c("RBBayes", "knitr", "rmarkdown"), type = package_type)
 ```
+
+```{r install-optional, eval = FALSE}
+# Optional packages for diagnostics and partition search.
+install.packages(c("coda", "bayesplot", "salso"), type = package_type)
+```
+
+For GitHub installation before the CRAN release, or to edit the C++ code, see the [Developer setup](https://lapo-santi.github.io/RBBayes/tutorial.html#developer-build-from-source).
 
 ## Load packages
 

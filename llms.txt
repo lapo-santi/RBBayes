@@ -1,8 +1,9 @@
 ## Overview
 
-**RBBayes** provides one public architecture for Bayesian Bradley–Terry
-(BT) models for paired comparisons and Plackett–Luce (PL) models for
-rankings. Both likelihoods can be combined with latent block structures.
+**RBBayes** fits Bayesian Bradley–Terry (BT) models for paired
+comparisons and Plackett–Luce (PL) models for complete and top-`m`
+rankings. It supports latent item blocks, mixtures of rankings, and
+joint clustering of rankings and items.
 
 The package provides:
 
@@ -108,14 +109,22 @@ dimnames = list(c("A","B","C","D"), c("A","B","C","D"))
 
 ## Installation
 
-Install the development version from GitHub:
+Once RBBayes is released on CRAN, install the prebuilt package on macOS
+or Windows. Compatible binaries include the compiled C++ code.
 
 ``` r
 
-# install.packages("devtools")
-devtools::install_github("lapo-santi/RBBayes")
-library(RBBayes)
+install.packages("RBBayes", type = "binary")
 ```
+
+On Linux, use `install.packages("RBBayes")` with the system build tools
+installed.
+
+### Developer installation
+
+Before the CRAN release, or to edit and rebuild the C++ code, follow the
+[developer setup
+guide](https://lapo-santi.github.io/RBBayes/tutorial.html#developer-build-from-source).
 
 ------------------------------------------------------------------------
 

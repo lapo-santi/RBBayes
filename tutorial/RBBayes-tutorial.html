@@ -1577,14 +1577,15 @@ rankings with RBBayes</h1>
 <div id="setup" class="section level1" number="1">
 <h1><span class="header-section-number">1</span> Setup</h1>
 <p>Open the RStudio project and run the labelled chunks in order. Run
-the installation chunk once. See the <a href="https://lapo-santi.github.io/RBBayes/tutorial.html">setup
-guide</a> for build tools.</p>
-<pre class="r"><code>install.packages(c(&quot;remotes&quot;, &quot;ggplot2&quot;, &quot;knitr&quot;, &quot;rmarkdown&quot;))
-remotes::install_github(&quot;lapo-santi/RBBayes&quot;)
-
-# Optional: coda and bayesplot enable their sections; salso enables its
-# partition search (a built-in search is used when salso is absent).
-install.packages(c(&quot;coda&quot;, &quot;bayesplot&quot;, &quot;salso&quot;))</code></pre>
+the installation chunk once after RBBayes is released on CRAN. On macOS
+and Windows, it requests prebuilt binaries.</p>
+<pre class="r"><code>package_type &lt;- if (.Platform$pkgType == &quot;source&quot;) &quot;source&quot; else &quot;binary&quot;
+install.packages(c(&quot;RBBayes&quot;, &quot;knitr&quot;, &quot;rmarkdown&quot;), type = package_type)</code></pre>
+<pre class="r"><code># Optional packages for diagnostics and partition search.
+install.packages(c(&quot;coda&quot;, &quot;bayesplot&quot;, &quot;salso&quot;), type = package_type)</code></pre>
+<p>For GitHub installation before the CRAN release, or to edit the C++
+code, see the <a href="https://lapo-santi.github.io/RBBayes/tutorial.html#developer-build-from-source">Developer
+setup</a>.</p>
 <div id="load-packages" class="section level2" number="1.1">
 <h2><span class="header-section-number">1.1</span> Load packages</h2>
 <pre class="r"><code>library(RBBayes)
@@ -1792,7 +1793,7 @@ bt_fit</code></pre>
 <pre><code>## Model:   Bradley-Terry (BT), one strength per item
 ## Data:    20 items, 190 compared pairs, 3800 comparisons
 ## Priors:  lambda_i ~ iid Gamma(shape_lambda = 2, rate_lambda = 1.526)
-## MCMC:    4000 iterations, 2000 warm-up, 2000 retained draws (2.2 s)
+## MCMC:    4000 iterations, 2000 warm-up, 2000 retained draws (2.3 s)
 ##
 ## Relative strengths (arithmetic mean = 1), 90% credible intervals:
 ##       item  mean median lower upper
@@ -2023,7 +2024,7 @@ summary(sbm_fit)</code></pre>
 ## Data:    20 items, 190 compared pairs, 3800 comparisons
 ## Priors:  lambda_k ~ iid Gamma(shape_lambda = 2, rate_lambda = 1.526)
 ##          item partition x ~ Gnedin(gnedin_hyper = 0.5)
-## MCMC:    10000 iterations, 5000 warm-up, 5000 retained draws (6.8 s)
+## MCMC:    10000 iterations, 5000 warm-up, 5000 retained draws (6.7 s)
 ##
 ## Posterior number of blocks, Pr(K = k | y):
 ##     4     5     6     7     8     9    10
