@@ -7,11 +7,11 @@
   };
 </script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Simulate Bradley–Terry paired comparisons — simulate_data"><meta name="description" content="Generate synthetic paired comparisons from a standard Bradley–Terry model
 (model = &quot;bt&quot;) or a model with shared block strengths
-(model = &quot;bt-sbm&quot;). Every unordered pair plays matches_per_pair matches.
+(model = &quot;bt-sbm&quot;). The schedule fixes the number of matches per pair.
 Given item strengths, pair counts are independent binomial draws, with
 probability lambda_i / (lambda_i + lambda_j) that item i wins."><meta property="og:description" content="Generate synthetic paired comparisons from a standard Bradley–Terry model
 (model = &quot;bt&quot;) or a model with shared block strengths
-(model = &quot;bt-sbm&quot;). Every unordered pair plays matches_per_pair matches.
+(model = &quot;bt-sbm&quot;). The schedule fixes the number of matches per pair.
 Given item strengths, pair counts are independent binomial draws, with
 probability lambda_i / (lambda_i + lambda_j) that item i wins."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -58,7 +58,7 @@ probability lambda_i / (lambda_i + lambda_j) that item i wins."></head><body>
     <div class="ref-description section level2">
     <p>Generate synthetic paired comparisons from a standard Bradley–Terry model
 (<code>model = "bt"</code>) or a model with shared block strengths
-(<code>model = "bt-sbm"</code>). Every unordered pair plays <code>matches_per_pair</code> matches.
+(<code>model = "bt-sbm"</code>). The schedule fixes the number of matches per pair.
 Given item strengths, pair counts are independent binomial draws, with
 probability lambda_i / (lambda_i + lambda_j) that item i wins.</p>
     </div>
@@ -101,7 +101,11 @@ repeats one size, or a vector specifies each size separately.</p></dd>
 
 
 <dt id="arg-matches-per-pair">matches_per_pair<a class="anchor" aria-label="anchor" href="#arg-matches-per-pair"></a></dt>
-<dd><p>Positive integer match count for every unordered pair.</p></dd>
+<dd><p>A positive integer for a common match count, or a
+square, symmetric matrix of non-negative integer counts, one row and column
+per item. Use zeros on the diagonal and for unplayed pairs. An unnamed
+matrix follows the item order before shuffling. A named matrix must label
+both axes with the item names and is aligned by those names.</p></dd>
 
 
 <dt id="arg-item-labels">item_labels<a class="anchor" aria-label="anchor" href="#arg-item-labels"></a></dt>
@@ -144,6 +148,12 @@ strengths are not drawn from the Gamma prior used later for model fitting.</p>
 <span class="r-in"><span>                       matches_per_pair <span class="op">=</span> <span class="fl">10</span>, seed <span class="op">=</span> <span class="fl">1</span>, format <span class="op">=</span> <span class="st">"edgelist"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="as_bt_data.html">as_bt_data</a></span><span class="op">(</span><span class="va">edges</span>, format <span class="op">=</span> <span class="st">"edgelist"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;btsbm_pairwise_data&gt; 3 items and 30 wins</span>
+<span class="r-in"><span><span class="va">lambda</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fl">484</span>, B <span class="op">=</span> <span class="fl">396</span>, C <span class="op">=</span> <span class="fl">99</span>, D <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">schedule</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="fl">4</span>, <span class="fl">4</span>, dimnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">lambda</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">lambda</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">schedule</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">100L</span>  <span class="co"># Only A–B, B–C and C–D play.</span></span></span>
+<span class="r-in"><span><span class="va">schedule</span> <span class="op">&lt;-</span> <span class="va">schedule</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">schedule</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">simulate_data</span><span class="op">(</span><span class="st">"bt"</span>, latent_strength <span class="op">=</span> <span class="va">lambda</span>, matches_per_pair <span class="op">=</span> <span class="va">schedule</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;btsbm_pairwise_data&gt; 4 items and 300 wins</span>
 <span class="r-in"><span><span class="fu">simulate_data</span><span class="op">(</span><span class="st">"bt-sbm"</span>, latent_strength <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">3</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>              players_per_block <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;btsbm_pairwise_data&gt; 9 items and 720 wins</span>

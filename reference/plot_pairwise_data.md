@@ -49,7 +49,7 @@ plot_pairwise_outcomes(pairwise, reorder = FALSE, ...)
   Logical. For adjacency plots, TRUE orders both axes by decreasing
   observed overall win rate (total wins divided by total comparisons).
   Ties retain input order; items with no comparisons are placed last.
-  FALSE preserves the input item order.
+  FALSE (the default) preserves the input item order.
 
 - z_hat:
 

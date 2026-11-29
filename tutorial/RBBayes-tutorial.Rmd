@@ -1,6 +1,6 @@
 ---
 title: "Bayesian models for paired comparisons and rankings with RBBayes"
-subtitle: "A hands-on tutorial"
+subtitle: "Code-along practicals"
 author: "Lapo Santi and Nial Friel"
 output:
   html_document:
@@ -18,30 +18,9 @@ knitr::opts_chunk$set(
 )
 ```
 
-# Before you start
+# Setup
 
-This tutorial follows the presentation's BT, BT--SBM and PL practicals. Each
-practical comes after the corresponding model's theory session. The tutorial
-and presentation contain separate copies of the same analysis code, with
-matching chunk labels and seeds. Neither file reads code from the other.
-
-For downloads and a complete setup guide, including the working directory,
-start at the [website Tutorial page](https://lapo-santi.github.io/RBBayes/tutorial.html).
-
-Run the chunks in order in RStudio, or use *Knit* to generate the complete
-HTML document. Matching R/package versions and optional packages are needed
-for matching Monte Carlo results. Plot dimensions differ between the two
-formats. Runtime depends on the computer.
-
-**Installation (run once).** The code below installs the GitHub development
-version while the package is being prepared for CRAN. Building its C++ code
-from source requires standard R build tools. If these are not already installed:
-
-> **Windows:** install the [Rtools version matching your R version](https://cran.r-project.org/bin/windows/Rtools/), then restart RStudio.
->
-> **macOS:** run `xcode-select --install` in **Terminal**, then complete the installation dialogue. The [Xcode Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/) are sufficient; the full Xcode application is not required.
->
-> These tools are needed for the source installation below. An available CRAN binary normally does not require compiling the package yourself.
+Open the RStudio project and run the labelled chunks in order. Run the installation chunk once. See the [setup guide](https://lapo-santi.github.io/RBBayes/tutorial.html) for build tools.
 
 ```{r install, eval = FALSE}
 install.packages(c("remotes", "ggplot2", "knitr", "rmarkdown"))
@@ -52,36 +31,7 @@ remotes::install_github("lapo-santi/RBBayes")
 install.packages(c("coda", "bayesplot", "salso"))
 ```
 
-## Where to find this tutorial after installation
-
-Package installation stores the tutorial in the `tutorial` folder **inside
-the installed RBBayes package**, alongside its other resources. It does not
-create a Desktop file or automatically open an RStudio tab. The exact package
-library location depends on the computer; use `system.file()` to find it.
-This hands-on tutorial is a bundled file, so it is not listed by `vignette()`.
-
-**Read the finished tutorial in a browser:**
-
-```{r tutorial-read, eval = FALSE}
-browseURL(system.file("tutorial", "RBBayes-tutorial.html",
-                      package = "RBBayes", mustWork = TRUE))
-```
-
-**Copy the editable source into your current project and open it:**
-
-```{r tutorial-path, eval = FALSE}
-tutorial_source <- system.file("tutorial", "RBBayes-tutorial.Rmd",
-                               package = "RBBayes", mustWork = TRUE)
-if (!file.exists("RBBayes-tutorial.Rmd")) {
-  stopifnot(file.copy(tutorial_source, "RBBayes-tutorial.Rmd"))
-}
-file.edit("RBBayes-tutorial.Rmd")
-```
-
-The copy appears in the folder returned by `getwd()` and should open in
-RStudio's Source pane. The code preserves an existing file of that name;
-choose a new project folder if you need a fresh copy without replacing your
-work. Running these commands is a separate step after installing the package.
+## Load packages
 
 ```{r packages}
 library(RBBayes)
@@ -93,45 +43,9 @@ has_bayesplot <- requireNamespace("bayesplot", quietly = TRUE)
 packageVersion("RBBayes")
 ```
 
-**What you will do.**
+# Bradley–Terry
 
-1. **BT:** simulate comparisons with one distinct generating strength per
-   player; prepare the edge list, fit the model, interpret normalised
-   strengths and assess the MCMC.
-2. **BT--SBM:** generate a new example with shared block strengths only after
-   introducing the block model, then estimate its partition and uncertainty.
-   Apply the same block-model workflow to the real 2017 ATP season.
-3. **PL:** prepare rankings and fit a Plackett--Luce model.
-
-The BT and BT--SBM simulations are different datasets. Their summaries
-illustrate each model's features rather than compare models on identical
-observations.
-
-## Notation
-
-| Symbol | Meaning |
-|---|---|
-| $n$; $i, j \in \{1, \ldots, n\}$ | number of items (players); item indices |
-| $y_{ij}$ | number of wins of $i$ over $j$ |
-| $n_{ij} = y_{ij} + y_{ji}$ | number of comparisons between $i$ and $j$ |
-| $\lambda_i > 0$ | strength of item $i$ in the standard BT model |
-
-The BT model says
-$$
-y_{ij} \mid \lambda \sim \operatorname{Binomial}\!\left(n_{ij}, \frac{\lambda_i}{\lambda_i + \lambda_j}\right),
-\qquad i < j.
-$$
-Counts for distinct unordered pairs are conditionally independent given the
-strengths. We use one direction per pair because $y_{ji}=n_{ij}-y_{ij}$.
-
-# BT practical: individual player strengths
-
-This practical follows the BT theory session. We start with twenty fictional
-players with distinct generating strengths, without introducing blocks.
-The model receives an independent Gamma prior for each strength; specify
-`shape_lambda` and leave the rate at its package default.
-
-## Simulate and prepare the comparisons
+## Simulate and prepare comparisons
 
 ```{r simulate}
 lambda <- exp(seq(log(12), 0, length.out = 20)) # One strength per player.
@@ -143,38 +57,12 @@ edges <- simulate_data(
 edges |> slice_head(n = 6) |> knitr::kable()
 ```
 
-`simulate_data(model = "bt")` takes one positive generating strength
-$\lambda_i$ per player. For each unordered pair $i<j$, it draws
-$y_{ij}\sim\operatorname{Binomial}(n_{ij},\lambda_i/(\lambda_i+\lambda_j))$
-and sets $y_{ji}=n_{ij}-y_{ij}$. Here every pair plays twenty matches.
-The strengths are supplied by us, rather than drawn from the fitting prior.
-The output order is shuffled reproducibly using `seed`.
-
-`format = "edgelist"` returns aggregated `winner`, `loser`, `count` rows,
-including both directions and zero counts. The default `format = "data"`
-returns validated pairwise data directly; `"matrix"` returns a win-count
-matrix. Real observations use the same preparation interface:
-
 ```{r as-bt-data}
 tennis <- as_bt_data(edges, format = "edgelist")
 tennis
 ```
 
-For `as_bt_data()`, `format = "edgelist"` reads the standard `count` column.
-Use `format = "matches"` when each row is one match outcome, or
-`format = "matrix"` for a square win-count matrix. Repeated directed edges
-are added and self-comparisons are rejected. The earlier explicit
-`count = "count"` interface remains supported, but is not needed here.
-
-`as_tibble(tennis)` supplies a standard edge-list table. `summarise(tennis)`
-returns one row per player with matches, wins, losses and observed win rate,
-including unobserved players with an `NA` win rate. This avoids repeating
-matrix reshaping and summation code. Observed win rates do not adjust for
-opponent strength.
-
-## Explore the data first
-
-Before fitting anything, look at the raw outcomes.
+## Explore observed win rates
 
 ```{r eda-table}
 player_table <- summarise(tennis) |> # One row per player.
@@ -187,37 +75,37 @@ player_table |> slice_head(n = 6) |> knitr::kable(digits = 3)
 plot(tennis, format = "winrate")
 ```
 
-Win rates provide a descriptive ordering before any model is fitted. Here
-the generating strengths are individual values, so we do not interpret gaps
-as evidence of generating blocks.
+## Plot comparisons in input and win-rate order
 
 ```{r eda-matrix, fig.height = 6.5}
-plot(tennis, format = "adjacency", reorder = FALSE)
+plot(tennis, format = "adjacency")
 ```
-
-With `reorder = FALSE`, both axes retain the input item order.
-
-This illustrates R's S3 object-oriented interface. `tennis` has class
-`btsbm_pairwise_data`. The generic `plot()` selects its
-method for that class. A class identifies a kind of object; its methods
-implement operations on that kind of object. The corresponding BT-fit method
-extracts the observed data from a fitted model. Both methods plot observed
-counts, not fitted probabilities.
 
 ```{r eda-matrix-ordered, fig.height = 6.5}
 plot(tennis, format = "adjacency", reorder = TRUE)
 ```
 
-With `reorder = TRUE`, both axes are sorted by decreasing observed overall
-win rate. This uses the observations alone; it does not estimate model
-strengths or a partition.
+## When does win-rate ordering fail?
 
-## The standard Bradley--Terry model
+```{r sparse-schedule}
+sparse_lambda <- c(A = 484, B = 396, C = 99, D = 1)
+players <- names(sparse_lambda)
+schedule <- matrix(0L, 4, 4, dimnames = list(players, players))
+schedule[cbind(1:3, 2:4)] <- 100L  # A–B, B–C and C–D play.
+schedule <- schedule + t(schedule) # Symmetric match counts. Zero means unplayed.
 
-Each player gets their own strength $\lambda_i$ with an independent Gamma
-prior. We specify only `shape_lambda`; the constructor supplies the common
-rate automatically; omitting its
-argument does not remove the rate from the Gamma distribution.
+sparse_tennis <- simulate_data(
+  "bt", latent_strength = sparse_lambda, matches_per_pair = schedule, seed = 188
+)
+summarise(sparse_tennis) |>
+  arrange(desc(win_rate)) |>
+  select(item, matches, win_rate) |>
+  knitr::kable(digits = 3)
+```
+
+Why does A have the third-highest observed win rate despite having the highest generating strength?
+
+## Fit one strength per player
 
 ```{r fit-bt}
 bt_fit <- fit_model(
@@ -229,62 +117,9 @@ bt_fit
 summary(bt_fit)
 ```
 
-`iter` counts all iterations; `warmup` specifies the **burn-in** to discard.
-Thus this run retains 2,000 of its 4,000 iterations. The R argument is still
-called `warmup`, and the package's printed summary calls it warm-up.
+## Normalised strengths and ranks
 
-### Relative strengths
-
-The likelihood identifies strength ratios: multiplying every $\lambda_i$ by
-the same positive constant changes no win probability. A proper Gamma prior
-supplies the posterior raw scale, which the likelihood itself does not identify.
-
-For retained draw $s$, let $\bar\lambda^{(s)}=n^{-1}\sum_{j=1}^{n}\lambda_j^{(s)}$
-be the arithmetic mean strength across the $n$ players. The package reports
-$$
-\theta_i^{(s)}=\frac{\lambda_i^{(s)}}{\bar\lambda^{(s)}},
-\qquad \frac{1}{n}\sum_{i=1}^{n}\theta_i^{(s)}=1.
-$$
-Thus a strength of 2 means twice the mean player strength in that draw.
-The independent Gamma priors remain on the raw $\lambda_i$; the derived
-$\theta_i$ have a fixed mean and are not independent Gamma variables.
-For comparison with the earlier sum-to-one shares, $\theta_i^{(s)}=nq_i^{(s)}$.
-If $S$ is the number of retained draws, the plotted dot is
-$S^{-1}\sum_{s=1}^{S}\theta_i^{(s)}$, estimating $E(\theta_i\mid y)$.
-Normalise **each draw before averaging**; this is generally different from
-normalising the vector of raw posterior means. Posterior mean relative
-strengths also have arithmetic mean one across players. The dashed line at 1
-marks this reference, not each player's posterior mean.
-
-The BT likelihood is unchanged, since
-$$
-\frac{\lambda_i}{\lambda_i+\lambda_j}
-=\frac{\theta_i}{\theta_i+\theta_j}.
-$$
-
-A hypothetical reference player with strength $\lambda_\star^{(s)}=\bar\lambda^{(s)}$
-gives a useful interpretation in each draw:
-$$
-p_{i\star}^{(s)}=\frac{\theta_i^{(s)}}{1+\theta_i^{(s)}},
-\qquad \theta_i^{(s)}=\frac{p_{i\star}^{(s)}}{1-p_{i\star}^{(s)}}.
-$$
-The relative strength is exactly the odds of beating that reference player.
-This is not the probability of beating a randomly chosen actual opponent.
-
-| Sum-to-one share $q_i$ ($n=20$) | Relative strength $\theta_i$ | Interpretation | $p_{i\star}$ |
-|---:|---:|:---|---:|
-| 0.0125 | 0.25 | Quarter of the mean strength | 20% |
-| 0.0250 | 0.50 | Half the mean strength | 33.3% |
-| 0.0500 | 1.00 | Mean strength | 50% |
-| 0.1000 | 2.00 | Twice the mean strength | 66.7% |
-| 0.2000 | 4.00 | Four times the mean strength | 80% |
-
-These identities hold **draw by draw**. A posterior predictive probability
-against this reference is $S^{-1}\sum_s p_{i\star}^{(s)}$; generally it is not
-$E(\theta_i\mid y)/(1+E(\theta_i\mid y))$. Similarly, the posterior mean
-strength is not the odds of that averaged probability. Use
-`posterior_strength(fit, scale = "share")` for the earlier sum-to-one
-convention, or `scale = "raw"` for the strengths as stored by the sampler.
+A normalised strength of 2 is twice the mean player strength in that draw.
 
 ```{r bt-strength, fig.height = 6}
 bt_strength <- strength_summary(bt_fit)
@@ -295,33 +130,15 @@ plot_strength_summary(bt_fit)
 plot_rank_intervals(bt_fit)
 ```
 
-Rank 1 is strongest. The rank plot uses 95% central intervals by default;
-`plot_strength_summary()` above uses 90%. In a block model tied strengths
-receive average ranks (midranks).
-
-### Who is stronger than whom? $\Pr(\lambda_i > \lambda_j \mid y)$
-
-Rankings hide how sure we are about each comparison. `prob_stronger()` returns,
-for every pair, the posterior probability that the row player is stronger than
-the column player.
+## Pairwise probabilities of being stronger
 
 ```{r bt-prob-stronger, fig.height = 7, fig.width = 8.5}
 plot_prob_stronger(bt_fit)
 ```
 
-The colour scale is centred at 0.5. White indicates little posterior preference
-for either strength ordering. Under the standard BT model, exact strength ties
-have posterior probability zero. Sampling variation still makes the ordering
-uncertain.
+## Check the chains with coda
 
-This is a probability of **strength ordering**, not a posterior predictive
-win probability. The latter averages $\lambda_i/(\lambda_i+\lambda_j)$ over
-the posterior draws.
-
-### Checking the MCMC
-
-Convergence checks use the relative strengths with arithmetic mean one. Exported columns are
-named after the players, such as `rel_strength[Player 1]`.
+Run this section if `coda` is installed.
 
 ```{r bt-coda, eval = has_coda}
 top_players <- strength_summary(bt_fit) |>
@@ -332,13 +149,6 @@ chain <- coda::as.mcmc(bt_fit)
 round(coda::effectiveSize(chain)[top_players])
 ```
 
-ESS is interpreted relative to the `r bt_fit$control$iter - bt_fit$control$warmup`
-retained draws. Autocorrelation reduces information; inspect traces too.
-The [bayesplot appendix](#appendix-bayesplot) gives trace and interval examples.
-
-A single chain cannot reveal every problem. Run a second, independent chain
-with a different seed and compare:
-
 ```{r bt-two-chains, eval = has_coda}
 bt_fit2 <- fit_model(tennis, bt_fit$model,
                      mcmc_control(iter = 4000, warmup = 2000, seed = 112))
@@ -346,58 +156,11 @@ chains <- as_mcmc_chains(list(bt_fit, bt_fit2))
 coda::gelman.diag(chains[, top_players], autoburnin = FALSE, multivariate = FALSE)
 ```
 
-Values of the potential scale reduction factor close to 1 are reassuring,
-but are not proof of convergence. `autoburnin = FALSE` prevents coda from
-discarding a second burn-in. We use `multivariate = FALSE` because the full
-vector of relative strengths sums to $n$ in every draw and has singular covariance.
-These short teaching runs need longer, independently checked chains for a
-substantive analysis.
+# Bradley–Terry stochastic block model
 
-# BT--SBM practical: shared block strengths
+## Simulate shared block strengths
 
-The BT--SBM introduces the following quantities:
-
-| Symbol | Meaning |
-|---|---|
-| $K$ | number of occupied item blocks |
-| $x_i \in \{1,\ldots,K\}$ | block membership of player $i$ |
-| $\lambda_k > 0$ | strength shared by players in block $k$ |
-| $\theta_i=\widetilde\lambda_{x_i}$ | relative strength of player $i$ |
-
-For BT--SBM, the reference is the mean across **occupied blocks**.
-For retained draw $s$, let $K^{(s)}$ be its occupied-block count, and define
-$$
-\bar\lambda_B^{(s)}=\frac{1}{K^{(s)}}\sum_{k=1}^{K^{(s)}}\lambda_k^{(s)},
-\qquad
-\widetilde\lambda_k^{(s)}=\frac{\lambda_k^{(s)}}{\bar\lambda_B^{(s)}}.
-$$
-Normalisation therefore happens at block level, before assigning
-$\theta_i^{(s)}=\widetilde\lambda_{x_i^{(s)}}^{(s)}$ to players. In each draw,
-$$
-\frac{1}{K^{(s)}}\sum_{k=1}^{K^{(s)}}\widetilde\lambda_k^{(s)}=1.
-$$
-Each occupied block contributes once, regardless of how many players it
-contains. Empty label slots do not contribute. The mean strength across
-players need not equal 1. For example, blocks with raw strengths 1 and 4
-normalise to 0.4 and 1.6; if their sizes are two and one, the player mean is
-$(0.4+0.4+1.6)/3=0.8$.
-
-The independent Gamma priors remain on the raw $\lambda_k$. The fitter stores
-the normalised vectors in `draws$block_strength` and preserves the raw vectors
-in `draws$latent_strength`. The reported strength is the odds against a
-hypothetical player with the **mean occupied-block strength**, draw by draw.
-
-Given the partition, occupied-block strengths have independent
-Gamma priors with shape `shape_lambda` and the package-default rate. The partition $x$ receives a
-prior under which $K$ is random. The win probability is
-$\theta_i/(\theta_i+\theta_j)$, so same-block players beat each other with
-probability 1/2. Block membership does not depend on the numerical labels
-used to encode the partition.
-
-## Generate a block-model example
-
-We now create a **new** dataset whose players share strengths within generating
-blocks. This comes after the BT--SBM theory session and its notation above.
+A `matches_per_pair` matrix sets counts for individual player pairs within and across blocks.
 
 ```{r simulate-sbm}
 edges_sbm <- simulate_data(
@@ -411,22 +174,7 @@ truth <- attr(edges_sbm, "truth")
 edges_sbm |> slice_head(n = 6) |> knitr::kable()
 ```
 
-`model = "bt-sbm"` interprets `latent_strength` as one positive value per block.
-A scalar `players_per_block = 5` gives five players in every block. Unequal
-sizes are allowed: `players_per_block = c(3, 4, 5, 8)` gives those four sizes,
-with twenty players in total. If omitted, `n_blocks` is inferred from the
-number of generating strengths. The function randomly assigns memberships to
-player names subject to these sizes, then simulates all pair counts using
-the implied raw player strengths $\lambda_{x_i}$. Reporting then divides by
-the occupied-block mean to obtain $\theta_i$.
-
-The `truth` attribute records the generating blocks and strengths. We use it
-to assess recovery; it is not supplied to `fit_model()`.
-
-### Prior on the number of blocks
-
-Before seeing data, how many blocks does each partition prior expect among
-$n = 20$ players?
+## Prior on the number of blocks
 
 ```{r prior-K}
 priors <- list(
@@ -442,21 +190,9 @@ tibble(
 ) |> knitr::kable(digits = 2) # NA: variance not implemented for PY/DM.
 ```
 
-For fixed $n$, $K$ is always at most $n$. The Gnedin prior also allows a
-random, almost surely finite limiting number of blocks as the number of
-items grows; it has no fixed upper bound. With the chosen hyperparameter,
-its prior mean and standard deviation for $n=20$ are about 3.99 and 5.10.
-A wide prior is still informative: examine sensitivity to its hyperparameter.
-For the Dirichlet--multinomial, `max_clusters = 4` fixes an upper bound, and
-`concentration = 1` is the symmetric concentration **per** possible block.
-The DP and Pitman--Yor priors have no fixed finite bound as $n$ grows.
+## Exercise: partition hyperparameters
 
-### Exercise: partition hyperparameters
-
-Let $K_n$ be the number of occupied groups among $n=20$ items before seeing
-outcomes. Simulate under Gnedin gamma 0.5 and DP concentration 1.2. Their exact
-means are almost equal (3.988 and 3.983), so comparing their shapes and upper
-tails is informative. Then change either hyperparameter and repeat.
+Compare the upper tails, then change one hyperparameter and run both chunks again.
 
 ```{r exercise-prior}
 prior_n <- 20L                             # Number of items, before observing outcomes.
@@ -505,16 +241,7 @@ ggplot(prior_mass, aes(K, probability)) +
   theme_minimal()
 ```
 
-Each panel contains 50,000 independent prior simulations. Orange dashed lines
-mark exact expectations from `prior_mean_K()`, rather than the sample means.
-The grey region is $K_n\ge10$; its estimated probability is printed in each
-panel. Gnedin assigns substantially more probability to large occupied counts
-in this example, despite the similar expectations. Both distributions are
-bounded by twenty: this is a comparison of their finite-sample upper tails.
-See [Gnedin (2010)](https://doi.org/10.1214/ECP.v15-1532) for the predictive
-allocation rules and the distinction from the limiting number of types.
-
-### Fit
+## Fit the block model
 
 ```{r fit-sbm}
 sbm_model <- bt_sbm_model(
@@ -527,37 +254,17 @@ sbm_fit <- fit_model(tennis_sbm, sbm_model,
 summary(sbm_fit)
 ```
 
-`summary()` reports the number of blocks and an estimated partition for a
-block model. Player-level implied strengths remain well defined, so
-`strength_summary(sbm_fit)` and `as.matrix(sbm_fit)` are also available;
-they use the occupied-block mean in each draw and do not require matching
-arbitrary block labels between draws.
-
-### How many blocks?
+## Posterior number of blocks
 
 ```{r K-table}
 posterior_K_table(sbm_fit)
 ```
 
-The generating value is $K=4$. It receives
-`r round(100 * mean(sbm_fit$draws$n_item_clusters == 4), 1)`% of the retained
-draws, while `r round(100 * mean(sbm_fit$draws$n_item_clusters > 4), 1)`% have
-more than four blocks. These are Monte Carlo estimates under the specified
-likelihood and priors.
-
 ```{r K-trace, fig.height = 3}
 plot_mcmc_traces(sbm_fit)
 ```
 
-### The estimated partition and the reordered data
-
-`partition_point_estimate()` searches for a partition with low posterior
-expected variation of information (VI) loss. It uses `salso` when installed,
-otherwise a built-in candidate search; neither guarantees a global minimum.
-The built-in VI search evaluates a shortlist against at most 1,000 evenly
-spaced retained draws. The centre may therefore depend on the search method.
-Blocks are labelled in decreasing order of the average posterior mean
-player strength relative to the occupied-block mean within each draw. Compare with the truth:
+## Estimate the partition and reorder the data
 
 ```{r x-hat}
 set.seed(100)                               # Reproduce the partition search.
@@ -569,24 +276,11 @@ tibble(item = names(x_hat), estimated_block = unname(x_hat)) |>
   knitr::kable()                             # Display a cross-tabulation.
 ```
 
-Now redraw the outcome matrix with players ordered by their estimated block:
-
 ```{r ordered-adjacency, fig.height = 6.5}
 plot(sbm_fit, format = "adjacency", z_hat = x_hat, clean_fun = NULL)
 ```
 
-This plot uses the new BT--SBM dataset and orders its observations by the
-estimated partition. That ordering uses a fitted model, unlike the observed
-win-rate ordering used in the BT practical.
-
-### Membership probabilities
-
-`plot_assignment_probabilities()` shows, for each player, the posterior
-probability of belonging to each block, **conditional on a given number of
-blocks** $K$. In each retained draw the function relabels blocks in decreasing
-strength order, so column 1 means the strongest block in that draw, not an
-unchanging group of players. This ordering is needed even when $K$ is fixed.
-The colour scale is centred at 0.5: blue means "more likely than not".
+## Membership probabilities given four or five blocks
 
 ```{r assign-K4, fig.height = 6}
 plot_assignment_probabilities(sbm_fit, k_show = 4, clean_fun = NULL)
@@ -598,32 +292,11 @@ recovers_truth <- apply(sbm_fit$draws$item_cluster, 1, function(x) {
 recovery_given_K4 <- mean(recovers_truth[sbm_fit$draws$n_item_clusters == 4])
 ```
 
-Among the `r sum(sbm_fit$draws$n_item_clusters == 4)` retained draws with
-$K=4$, `r round(100 * recovery_given_K4, 1)`% reproduce the generating partition.
-This does **not** imply posterior certainty: the
-`r round(100 * mean(sbm_fit$draws$n_item_clusters != 4), 1)`% of draws with a
-different $K$ are excluded. Nor does a sampled frequency of zero establish
-zero posterior probability. Now inspect draws with five blocks:
-
 ```{r assign-K5, fig.height = 6}
 plot_assignment_probabilities(sbm_fit, k_show = 5, clean_fun = NULL)
 ```
 
-In this run the five-block draws split one generating tier into two
-sub-blocks. Since columns refer to strength order, splitting a strong tier
-can shift the column labels of weaker, otherwise unchanged tiers. Intermediate
-cells can therefore reflect both splitting and changes in block order; the
-label-invariant summaries below separate these effects.
-
-### Which players belong together?
-
-The full co-clustering matrix averages over every retained draw, including all
-observed values of K. No K condition or probability threshold is applied.
-Four decimal places retain the resolution of these 5,000 retained draws.
-
-The posterior similarity matrix does not condition on $K$: cell $(i, j)$ is
-$\Pr(x_i = x_j \mid y)$, the proportion of all draws in which the two players
-share a block. Outlines show the estimated partition.
+## Posterior co-clustering
 
 ```{r psm, fig.height = 7.5, fig.width = 8.5}
 similarity <- posterior_similarity(sbm_fit, target = "item") # All retained draws.
@@ -636,11 +309,7 @@ within_similarity <- range(similarity[within_estimate & row(similarity) != col(s
 outside_similarity <- range(similarity[!within_estimate]) # Between-block pairs.
 ```
 
-Off-diagonal co-clustering frequencies within estimated blocks range from
-`r round(within_similarity[1], 3)` to `r round(within_similarity[2], 3)`;
-between estimated blocks they range from `r round(outside_similarity[1], 3)`
-to `r round(outside_similarity[2], 3)`. `block_stability()` checks whether
-separation comes from splitting a block, merging with outside players, or both:
+## Block stability
 
 ```{r block-stability}
 sbm_stability <- block_stability(sbm_fit, x_hat)
@@ -649,25 +318,7 @@ sbm_stability |>
   knitr::kable(digits = 3)
 ```
 
-The largest sampled `merged` frequency is `r max(sbm_stability$merged)`.
-In this run no retained draw joins players from different estimated blocks;
-the observed uncertainty concerns splits. This is a property of these draws,
-not a proof that posterior merging probability is zero.
-
-`together` means the whole estimated block is reproduced exactly: all its
-players are together and no outside player joins. `split` and `merged` can
-both occur in one draw, so the three columns need not sum to one.
-
-### Credible ball for the partition
-
-Following [Wade and Ghahramani (2018)](https://doi.org/10.1214/17-BA1073),
-we choose the smallest VI radius around the estimated partition $\hat x$
-that contains **at least** 95% of retained draws. Distances use base-2
-logarithms. The native method selects representative bounds **among sampled
-partitions inside the ball**, rather than searching all possible partitions:
-the upper/lower vertical bounds have the fewest/most blocks, breaking ties
-by greatest VI distance from $\hat x$; the horizontal bound is furthest away.
-These are not a central credible interval for $K$.
+## Credible ball for the partition
 
 ```{r credible-ball, fig.height = 6}
 cb <- credible_ball(sbm_fit, x_hat, credible_mass = 0.95)
@@ -675,17 +326,9 @@ cb
 plot_credible_ball(cb)
 ```
 
-If the GitHub package `mcclust.ext` is installed,
-`credible_ball(sbm_fit, x_hat, method = "mcclust.ext")` provides a
-cross-check using the reference implementation. Search and tie handling can
-give different representative bounds; exact equality is not guaranteed.
+## Exercise: closer strengths
 
-### Exercise: closer generating strengths
-
-Replace c(12, 6, 2, 1) by c(12, 9, 2, 1). Compare Pr(K = 4 | y) and the 95% VI-ball radius with the original fit.
-
-The exercise uses distinct object names to preserve the main fit. Run it when
-it is introduced during the session.
+How do the posterior probability of four blocks and the VI radius change?
 
 ```{r exercise-sbm-signal}
 closer_data <- simulate_data("bt-sbm", latent_strength = c(12, 9, 2, 1),
@@ -710,28 +353,21 @@ ggplot(signal_comparison, aes(data, value, fill = data)) +
   labs(x = NULL, y = NULL) + theme_minimal() + theme(legend.position = "none")
 ```
 
-### $\Pr(\theta_i > \theta_j \mid y)$ in the block model
+## Pairwise probabilities and ties
+
+Players in the same block share a strength.
 
 ```{r sbm-prob-stronger, fig.height = 7, fig.width = 8.5}
 plot_prob_stronger(sbm_fit) +
   labs(title = expression(Pr(theta[i] > theta[j] ~ "|" ~ y)))
 ```
 
-Shared block strengths create exact ties. In this tiered dataset, players
-within a generating tier are usually *tied*
-($\theta_i = \theta_j$), so both $\Pr(\theta_i > \theta_j \mid y)$ and
-$\Pr(\theta_j > \theta_i \mid y)$ can be small. A small value alone does not
-show that the row player is weaker: it can mean a tie. For distinct players,
-these two probabilities and $\Pr(\theta_i=\theta_j\mid y)$ sum to one.
-The tie probability is stored in the `prob_equal` attribute and equals the
-posterior similarity (apart from the deliberately blank diagonal):
-
 ```{r sbm-ties}
 p_sbm <- prob_stronger(sbm_fit)
 round(attr(p_sbm, "prob_equal")[1:5, 1:5], 2)
 ```
 
-### A second chain
+## Compare two chains
 
 ```{r sbm-chain2}
 sbm_fit2 <- fit_model(tennis_sbm, sbm_model,
@@ -742,15 +378,9 @@ full_join(                                 # Align the supported values of K.
 ) |> knitr::kable(digits = 3)
 ```
 
-Similar block-count distributions in independent chains are one useful (but
-not sufficient) check of convergence.
+# The 2017 ATP season
 
-# Dataset 2: the 2017 ATP season
-
-The package includes head-to-head counts for the 105 top ATP players in each
-season from 2000 to 2025.
-
-## Explore the data
+## Load and explore the data
 
 ```{r atp-load}
 atp <- ATP_2000_2025[["2017"]]               # Select a season.
@@ -774,11 +404,6 @@ atp_overview <- tibble(
 atp_overview |> knitr::kable()
 ```
 
-Unlike the synthetic league, most pairs never met: the data contain
-`r atp_overview$matches` matches among `r atp_overview$players` players, covering
-`r round(100 * atp_overview$pairs_that_met / atp_overview$possible_pairs, 1)`%
-of possible pairs. The model links comparisons through common opponents.
-
 ```{r atp-eda-plots, fig.height = 4}
 atp_players <- summarise(atp_data) |> # Reuse the player-level summary.
   as_tibble() |>
@@ -793,10 +418,7 @@ ggplot(atp_players, aes(last_rank, win_rate)) +
   theme_minimal()
 ```
 
-Win rate falls with ranking, but noisily, especially for players with few
-matches.
-
-## Fit the BT--SBM
+## Fit the BT–SBM
 
 ```{r atp-fit}
 atp_fit <- fit_model(
@@ -808,14 +430,9 @@ atp_fit <- fit_model(
 posterior_K_table(atp_fit)
 ```
 
-The number of tiers is much less certain than in the synthetic league.
+## Exercise: prior sensitivity
 
-### Exercise: ATP prior sensitivity
-
-Keep the 2017 data fixed. Compare Gnedin gamma = 0.5 with gamma = 0.8 and DP concentration = 1. Does the posterior mean of K follow the prior mean?
-
-The exercise uses distinct object names to preserve the main fit. Run it when
-it is introduced during the session.
+Compare the prior and posterior mean number of blocks with the season held fixed.
 
 ```{r exercise-atp-prior}
 atp_alternative_priors <- list(
@@ -842,7 +459,7 @@ atp_prior_comparison |>
   theme_minimal() + theme(legend.position = "none")
 ```
 
-### The estimated tiers
+## Estimated tiers and ATP rankings
 
 ```{r atp-xhat}
 set.seed(200)  # Reproduce the partition search.
@@ -854,8 +471,6 @@ names(atp_x)[atp_x == 1]          # the top tier
 ```{r atp-adjacency, fig.height = 8, fig.width = 9}
 plot(atp_fit, format = "adjacency", z_hat = atp_x, clean_fun = NULL)
 ```
-
-Do the estimated tiers agree with the official rankings?
 
 ```{r atp-vs-ranking, fig.height = 4}
 set.seed(201)                               # Reproduce the horizontal jitter.
@@ -880,23 +495,11 @@ atp_stability |>
   knitr::kable(digits = 3)
 ```
 
-The sampled bounds of this 95% VI ball have
-`r atp_cb$n_blocks[["upper_vertical"]]` to
-`r atp_cb$n_blocks[["lower_vertical"]]` blocks; this is not a 95% interval
-for $K$. The table reports how often each estimated block is reproduced,
-split or merged. The strongest estimated block is reproduced exactly in
-`r round(100 * atp_stability$together[1], 1)`% of retained draws; it is split
-in `r round(100 * atp_stability$split[1], 1)`% and merged with outside players
-in `r round(100 * atp_stability$merged[1], 1)`%. Exact recovery of a block is a
-stricter event than two specified players remaining together.
-
-Membership probabilities for the most probable number of blocks:
-
 ```{r atp-assign, fig.height = 14, fig.width = 7}
 plot_assignment_probabilities(atp_fit, clean_fun = NULL)
 ```
 
-## Who is stronger than whom among the top players?
+## Pairwise probabilities among the top 15 players
 
 ```{r atp-prob-stronger, fig.height = 7.5, fig.width = 8.5}
 p_atp <- prob_stronger(atp_fit)
@@ -907,21 +510,9 @@ plot_prob_stronger(atp_fit, max_items = 15) +
   labs(title = expression(Pr(theta[i] > theta[j] ~ "|" ~ y)))
 ```
 
-Federer and Nadal share a block in
-`r round(100 * atp_equal[federer, nadal], 1)`% of retained draws. This pairwise
-tie frequency can be high even if the estimated top block is rarely reproduced
-exactly, because other players can join them. Low strict-ordering probabilities
-can reflect ties, so use `prob_equal` alongside `prob_stronger()`. The displayed
-15 players are selected by posterior mean normalised strength, not by their
-ATP ranking. The metadata field `last_rank` is the last ranking snapshot
-available for each player in 2017, not necessarily a common year-end date.
+## Exercise: another ATP season
 
-### Exercise: another ATP season
-
-Replace 2017 by 2023. Compare its posterior distribution of K with 2017. A change can reflect a different player pool and schedule as well as strength differences.
-
-The exercise uses distinct object names to preserve the main fit. Run it when
-it is introduced during the session.
+Compare the posterior distributions of the number of blocks in 2017 and 2023.
 
 ```{r exercise-atp-season}
 atp_2023 <- ATP_2000_2025[["2023"]]          # Change the year here.
@@ -938,18 +529,9 @@ ggplot(atp_season_comparison, aes(K, probability)) +
   labs(y = "Posterior probability") + theme_minimal()
 ```
 
-# PL practical: ranked observations
+# Plackett–Luce
 
-This practical follows the PL theory session.
-
-Rankings record items in order of preference rather than pairwise outcomes.
-The Plackett--Luce (PL) model chooses the first item with probability
-proportional to its strength, then the second among those remaining, and so on.
-We use strict top-five rankings of ten sushi types. `sushi_toy()` is synthetic
-and generates two preference profiles; it contains no original Sushi Preference
-Dataset responses. For a first analysis we deliberately fit a single common
-PL strength vector. This is a pooled model and does not represent the two
-profiles; mixtures are available for that extension.
+## Load the top-five rankings
 
 ```{r pl-data, fig.height = 5}
 sushi <- sushi_toy(n_rankings = 40, rank_length = 5, seed = 3)
@@ -957,18 +539,13 @@ positions <- as_tibble(sushi)                 # One reported item-position per r
 positions |> slice_head(n = 5) |> knitr::kable() # The first respondent's top five.
 ```
 
-The long table contains reported positions only. Unreported items in a top-five
-ranking are below the reported items, but their exact positions are unknown.
-
 ```{r pl-positions, fig.height = 5}
 plot(sushi, format = "positions")
 ```
 
-### Explore variation across rankings
+## Explore variation across rankings
 
-Fix set A = {egg, shrimp, cucumber roll, inari}. For ranking $l$, let $C_l$
-count set A items in the reported top five. This preserves which items occur
-together within a respondent's ranking; a marginal position heatmap does not.
+Count how many items from set A appear in each top five.
 
 ```{r pl-profile-counts, fig.height = 4.5}
 set_A <- c("egg", "shrimp", "cucumber_roll", "inari") # Fixed teaching contrast.
@@ -981,9 +558,7 @@ ggplot(profile_counts, aes(in_A)) +
   labs(x = "Set A items in the top five", y = "Rankings") + theme_minimal()
 ```
 
-Low and high counts do not themselves establish a mixture. Compare their
-spread with rankings generated under a single fitted PL model.
-
+## Fit one Plackett–Luce model
 
 ```{r pl-fit}
 pl_fit <- fit_model(sushi, pl_model(shape_lambda = 2), # Gamma shape, as for BT.
@@ -991,8 +566,7 @@ pl_fit <- fit_model(sushi, pl_model(shape_lambda = 2), # Gamma shape, as for BT.
 summary(pl_fit)
 ```
 
-As for BT, reported relative strengths have arithmetic mean one across items
-in each draw. A value of 2 means twice the mean item strength.
+## Normalised strengths and pairwise probabilities
 
 ```{r pl-strength, fig.height = 5}
 plot_strength_summary(pl_fit)
@@ -1002,16 +576,9 @@ plot_strength_summary(pl_fit)
 plot_prob_stronger(pl_fit)
 ```
 
-The same `fit_model()` call also fits PL models with item blocks
-(`pl_sbm_model()`), groups of ranking rows (`pl_mixture_model()`) or both
-(`pl_lbm_model()`); see `vignette("pl-ranking-models", package = "RBBayes")`.
+## Posterior predictive check
 
-# Checking the pooled PL model
-
-Let $T$ be the sample variance of the forty counts $C_l$. For each of 300
-posterior draws, simulate forty top-five rankings from the same ten-item
-universe and recompute $T$. The simulation retains the observation design
-and includes uncertainty in the fitted strength vector.
+How often is the variance of the replicated counts at least as large as the observed variance?
 
 ```{r pl-predictive}
 set.seed(400)
@@ -1038,37 +605,9 @@ tibble(variance = replicated_variance) |>     # A dataset-level reference distri
   theme_minimal()
 ```
 
-The observed variance is `r round(observed_variance, 2)`; the central 90%
-predictive range is `r paste(round(quantile(replicated_variance, c(0.05, 0.95)), 2), collapse = " to ")`.
-`r sum(replicated_variance >= observed_variance)` out of 300 simulated datasets
-are at least as variable. Zero simulated exceedances does not mean zero
-posterior predictive probability.
-
-This pre-specified check shows that one PL vector does not reproduce this
-aspect of the data well. A mixture is plausible, but the check does not
-identify the number of preference groups. With real data, examine relevant
-respondent covariates and several substantively chosen contrasts. Clustering
-rows can suggest a pattern, but it supplies no calibrated evidence by itself.
-See [Mollica and Tardella](https://doi.org/10.1007/s11336-016-9530-0) for
-posterior predictive assessment of models for partial rankings; this particular
-count-based discrepancy is a teaching example.
-
-## Extensions available in RBBayes
-
-`pl_mixture_model()` groups rankings with separate preference vectors;
-`pl_lbm_model()` jointly groups rankings and items. After fitting a model with
-ranking groups, `plot_posterior_similarity(fit, target = "ranking")` displays
-ranking co-membership probabilities. Compare predictive adequacy and stability
-before interpreting groups.
-
 # Appendix
 
 ## MCMC run settings
-
-The examples use different run lengths. This table separates total iterations,
-discarded burn-in and retained draws; no thinning is applied. These settings
-illustrate the workflow rather than establish that every posterior summary
-has adequate effective sample size.
 
 ```{r run-settings}
 fits <- list(BT = bt_fit, BT_SBM_1 = sbm_fit, BT_SBM_2 = sbm_fit2,
@@ -1082,13 +621,9 @@ run_settings <- bind_rows(lapply(names(fits), function(name) { # One row per mai
 knitr::kable(run_settings)
 ```
 
+## Bayesplot diagnostics
 
-## Bayesplot diagnostics {#appendix-bayesplot}
-
-These examples use the same normalised BT-strength draws as the coda section.
-The trace plot shows two player parameters; the interval plot shows posterior
-intervals for the four selected players. The bayesplot examples are skipped when
-`bayesplot` is not installed and does not depend on `coda` being available.
+Run this section if `bayesplot` is installed.
 
 ```{r bt-bayesplot, eval = has_bayesplot, fig.height = 4}
 top_players <- strength_summary(bt_fit) |>
@@ -1099,7 +634,7 @@ bayesplot::mcmc_trace(bt_fit, pars = top_players[1:2])
 bayesplot::mcmc_intervals(bt_fit, pars = top_players, prob = 0.5, prob_outer = 0.95)
 ```
 
-# Session information
+## Session information
 
 ```{r session}
 sessionInfo()

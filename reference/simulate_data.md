@@ -2,10 +2,9 @@
 
 Generate synthetic paired comparisons from a standard Bradley–Terry
 model (`model = "bt"`) or a model with shared block strengths
-(`model = "bt-sbm"`). Every unordered pair plays `matches_per_pair`
-matches. Given item strengths, pair counts are independent binomial
-draws, with probability lambda_i / (lambda_i + lambda_j) that item i
-wins.
+(`model = "bt-sbm"`). The schedule fixes the number of matches per pair.
+Given item strengths, pair counts are independent binomial draws, with
+probability lambda_i / (lambda_i + lambda_j) that item i wins.
 
 ## Usage
 
@@ -45,7 +44,11 @@ simulate_data(
 
 - matches_per_pair:
 
-  Positive integer match count for every unordered pair.
+  A positive integer for a common match count, or a square, symmetric
+  matrix of non-negative integer counts, one row and column per item.
+  Use zeros on the diagonal and for unplayed pairs. An unnamed matrix
+  follows the item order before shuffling. A named matrix must label
+  both axes with the item names and is aligned by those names.
 
 - item_labels:
 
@@ -91,6 +94,12 @@ edges <- simulate_data("bt", latent_strength = c(A = 8, B = 3, C = 1),
                        matches_per_pair = 10, seed = 1, format = "edgelist")
 as_bt_data(edges, format = "edgelist")
 #> <btsbm_pairwise_data> 3 items and 30 wins
+lambda <- c(A = 484, B = 396, C = 99, D = 1)
+schedule <- matrix(0L, 4, 4, dimnames = list(names(lambda), names(lambda)))
+schedule[cbind(1:3, 2:4)] <- 100L  # Only A–B, B–C and C–D play.
+schedule <- schedule + t(schedule)
+simulate_data("bt", latent_strength = lambda, matches_per_pair = schedule, seed = 1)
+#> <btsbm_pairwise_data> 4 items and 300 wins
 simulate_data("bt-sbm", latent_strength = c(8, 3, 1),
               players_per_block = c(2, 3, 4), seed = 1)
 #> <btsbm_pairwise_data> 9 items and 720 wins

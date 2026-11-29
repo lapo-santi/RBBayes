@@ -35,10 +35,25 @@ player_table |> slice_head(n = 6) |> knitr::kable(digits = 3)
 plot(tennis, format = "winrate")
 
 # ---- eda-matrix ----
-plot(tennis, format = "adjacency", reorder = FALSE)
+plot(tennis, format = "adjacency")
 
 # ---- eda-matrix-ordered ----
 plot(tennis, format = "adjacency", reorder = TRUE)
+
+# ---- sparse-schedule ----
+sparse_lambda <- c(A = 484, B = 396, C = 99, D = 1)
+players <- names(sparse_lambda)
+schedule <- matrix(0L, 4, 4, dimnames = list(players, players))
+schedule[cbind(1:3, 2:4)] <- 100L  # A–B, B–C and C–D play.
+schedule <- schedule + t(schedule) # Symmetric match counts. Zero means unplayed.
+
+sparse_tennis <- simulate_data(
+  "bt", latent_strength = sparse_lambda, matches_per_pair = schedule, seed = 188
+)
+summarise(sparse_tennis) |>
+  arrange(desc(win_rate)) |>
+  select(item, matches, win_rate) |>
+  knitr::kable(digits = 3)
 
 # ---- fit-bt ----
 bt_fit <- fit_model(

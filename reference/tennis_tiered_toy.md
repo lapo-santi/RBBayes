@@ -1,7 +1,7 @@
 # Simulate a tiered twenty-player tennis league
 
-Simulate a complete league with user-specified block strengths and
-sizes. A common random permutation shuffles both axes.
+Simulate a league with user-specified block strengths, sizes and
+schedule. A common random permutation shuffles both axes.
 
 ## Usage
 
@@ -21,7 +21,11 @@ tennis_tiered_toy(
 
 - matches_per_pair:
 
-  Positive integer number of matches for each pair.
+  A positive integer for a common match count, or a square, symmetric
+  matrix of non-negative integer counts with a zero diagonal. Zero means
+  the pair does not play. An unnamed matrix follows the player order
+  before shuffling. A named matrix must label both axes with the player
+  names and is aligned by those names.
 
 - seed:
 
