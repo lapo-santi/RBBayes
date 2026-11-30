@@ -57,7 +57,7 @@ main <- function() {
   parse(text = script)
   writeLines(script, file.path(assets, "RBBayes-tutorial.R"))
 
-  install <- c("# Run once in the RStudio Console after the CRAN release.",
+  install <- c("# Run once in the RStudio Console before the workshop.",
                chunks[["install"]], "", chunks[["install-optional"]])
   parse(text = install)
   writeLines(install, file.path(assets, "install-packages.R"))
@@ -73,13 +73,12 @@ main <- function() {
                "UseSpacesForTab: Yes", "NumSpacesForTab: 2"),
              file.path(project, "RBBayes-tutorial.Rproj"))
   writeLines(c("RBBayes course files", "",
-               "1. Install R and RStudio. On macOS and Windows, use the CRAN binaries.",
+               "1. Install R, RStudio and the build tools listed on the tutorial page.",
                "2. Extract this folder and open RBBayes-tutorial.Rproj in RStudio.",
                "3. Run getwd() in the R Console: it should show this extracted folder.",
-               "4. After the CRAN release, run install-packages.R once, with internet access.",
+               "4. Run install-packages.R once before the workshop to install RBBayes from GitHub.",
                "5. Open RBBayes-tutorial.Rmd and run its labelled chunks in order.",
                "   Or open RBBayes-tutorial.R for the plain-script version.", "",
-               "For installation before the CRAN release, see Developer setup on the tutorial page.",
                "Full setup and worked output:",
                "https://lapo-santi.github.io/RBBayes/tutorial.html"),
              file.path(project, "README.txt"))

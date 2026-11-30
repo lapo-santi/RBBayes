@@ -74,26 +74,22 @@ for example `"C:/Users/your-name/Documents/RBBayes-tutorial"`.
 
 ## 3. Install the R packages
 
-Once RBBayes is released on CRAN, run this once in the **RStudio Console**.
-The same commands are in `install-packages.R`. On macOS and Windows, binaries
-include the compiled C++ code. On Linux, install the C/C++ tools and R headers
-listed under [Developer setup](#developer-build-from-source) before building
-from source.
+For the workshop, install RBBayes from GitHub. Install the [build tools](#developer-build-from-source)
+for your operating system, then run these two lines once in the **RStudio Console**.
+The same commands are in `install-packages.R`.
 
 ```r
-package_type <- if (.Platform$pkgType == "source") "source" else "binary"
-install.packages(c("RBBayes", "knitr", "rmarkdown"), type = package_type)
+install.packages("remotes")
+remotes::install_github("lapo-santi/RBBayes", upgrade = "never")
 ```
 
-`knitr` and `rmarkdown` let you knit the editable tutorial. Restart R after
-updating a package that is already loaded. If the CRAN release or a compatible
-binary is unavailable, see the [source installation](#developer-build-from-source).
+Restart R if you updated an already loaded copy of RBBayes.
 
 For the diagnostic and partition-search sections used in class, also run:
 
 ```r
 # Optional packages for diagnostics and partition search.
-install.packages(c("coda", "bayesplot", "salso"), type = package_type)
+install.packages(c("coda", "bayesplot", "salso"))
 ```
 
 `coda` provides MCMC diagnostics, `bayesplot` provides posterior plots, and
@@ -110,10 +106,9 @@ stopifnot(all(c("simulate_data", "summarise") %in%
               getNamespaceExports("RBBayes")))
 ```
 
-## Developer setup {#developer-build-from-source}
+## Build tools for GitHub installation {#developer-build-from-source}
 
-Use this route before the CRAN release or to work on the C++ code. Install the
-build tools for your operating system first.
+The GitHub installation compiles the C++ code on your computer.
 
 - **macOS.** Run `xcode-select --install` in Terminal. Apple’s standalone
   [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/)
@@ -123,12 +118,7 @@ build tools for your operating system first.
 - **Linux.** Install the C/C++ build tools and R development headers. On
   Debian and Ubuntu these are available through `build-essential` and `r-base-dev`.
 
-Run the GitHub installation in the RStudio Console.
-
-```r
-install.packages(c("remotes", "knitr", "rmarkdown"))
-remotes::install_github("lapo-santi/RBBayes", upgrade = "never")
-```
+### Editing the C++ code
 
 To edit the C++ code, clone the repository, edit `src/`, and rebuild from the
 repository root with `remotes::install_local(".", upgrade = "never")`.
