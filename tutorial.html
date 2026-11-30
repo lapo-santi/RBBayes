@@ -96,15 +96,15 @@
 </div>
 <div class="section level2">
 <h2 id="id_3-install-the-r-packages">3. Install the R packages<a class="anchor" aria-label="anchor" href="#id_3-install-the-r-packages"></a></h2>
-<p>Once RBBayes is released on CRAN, run this once in the <strong>RStudio Console</strong>. The same commands are in <code>install-packages.R</code>. On macOS and Windows, binaries include the compiled C++ code. On Linux, install the C/C++ tools and R headers listed under <a href="#developer-build-from-source">Developer setup</a> before building from source.</p>
+<p>For the workshop, install RBBayes from GitHub. Install the <a href="#developer-build-from-source">build tools</a> for your operating system, then run these two lines once in the <strong>RStudio Console</strong>. The same commands are in <code>install-packages.R</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">package_type</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">.Platform</span><span class="op">$</span><span class="va">pkgType</span> <span class="op">==</span> <span class="st">"source"</span><span class="op">)</span> <span class="st">"source"</span> <span class="kw">else</span> <span class="st">"binary"</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"RBBayes"</span>, <span class="st">"knitr"</span>, <span class="st">"rmarkdown"</span><span class="op">)</span>, type <span class="op">=</span> <span class="va">package_type</span><span class="op">)</span></span></code></pre></div>
-<p><code>knitr</code> and <code>rmarkdown</code> let you knit the editable tutorial. Restart R after updating a package that is already loaded. If the CRAN release or a compatible binary is unavailable, see the <a href="#developer-build-from-source">source installation</a>.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"lapo-santi/RBBayes"</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span></code></pre></div>
+<p>Restart R if you updated an already loaded copy of RBBayes.</p>
 <p>For the diagnostic and partition-search sections used in class, also run:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Optional packages for diagnostics and partition search.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"coda"</span>, <span class="st">"bayesplot"</span>, <span class="st">"salso"</span><span class="op">)</span>, type <span class="op">=</span> <span class="va">package_type</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"coda"</span>, <span class="st">"bayesplot"</span>, <span class="st">"salso"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><code>coda</code> provides MCMC diagnostics, <code>bayesplot</code> provides posterior plots, and <code>salso</code> supplies the partition search. They are optional: the tutorial skips unavailable diagnostic sections and uses a built-in partition search when <code>salso</code> is absent. Match the packages used in class for matching results.</p>
 <p>Check that the installed package has the teaching interface:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -114,19 +114,18 @@
 <span>              <span class="fu"><a href="https://rdrr.io/r/base/ns-reflect.html" class="external-link">getNamespaceExports</a></span><span class="op">(</span><span class="st">"RBBayes"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="developer-build-from-source">Developer setup<a class="anchor" aria-label="anchor" href="#developer-build-from-source"></a></h2>
-<p>Use this route before the CRAN release or to work on the C++ code. Install the build tools for your operating system first.</p>
+<h2 id="developer-build-from-source">Build tools for GitHub installation<a class="anchor" aria-label="anchor" href="#developer-build-from-source"></a></h2>
+<p>The GitHub installation compiles the C++ code on your computer.</p>
 <ul><li>
 <strong>macOS.</strong> Run <code>xcode-select --install</code> in Terminal. Apple’s standalone <a href="https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/" class="external-link">Command Line Tools</a> provide the compiler and SDK.</li>
 <li>
 <strong>Windows.</strong> Install the <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools version for your R release</a>, then restart RStudio.</li>
 <li>
 <strong>Linux.</strong> Install the C/C++ build tools and R development headers. On Debian and Ubuntu these are available through <code>build-essential</code> and <code>r-base-dev</code>.</li>
-</ul><p>Run the GitHub installation in the RStudio Console.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remotes"</span>, <span class="st">"knitr"</span>, <span class="st">"rmarkdown"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"lapo-santi/RBBayes"</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span></code></pre></div>
+</ul><div class="section level3">
+<h3 id="editing-the-c-code">Editing the C++ code<a class="anchor" aria-label="anchor" href="#editing-the-c-code"></a></h3>
 <p>To edit the C++ code, clone the repository, edit <code>src/</code>, and rebuild from the repository root with <code>remotes::install_local(".", upgrade = "never")</code>.</p>
+</div>
 </div>
 </div>
 

@@ -20,21 +20,35 @@ knitr::opts_chunk$set(
 
 # Setup
 
-Open the RStudio project and run the labelled chunks in order. Run the installation chunk once after RBBayes is released on CRAN. On macOS and Windows, it requests prebuilt binaries.
+## What's in the course ZIP?
+
+| File | What to do with it |
+|:--|:--|
+| `RBBayes-tutorial.Rproj` | Open this first in RStudio to set the working directory to the course folder. |
+| `install-packages.R` | Run it once before the workshop to install RBBayes from GitHub and the optional packages. |
+| `RBBayes-tutorial.Rmd` | Follow the slides and run the labelled chunks in this file. |
+| `RBBayes-tutorial.R` | Run the same practicals as a plain R script. |
+| `README.txt` | Check the short setup instructions and find the worked tutorial online. |
+
+The examples use data supplied or simulated by RBBayes. There are no separate data files to download.
+
+## Install RBBayes before the workshop
+
+Install the [build tools](https://lapo-santi.github.io/RBBayes/tutorial.html#developer-build-from-source) if needed. Run `install-packages.R` once or run the commands below in the RStudio Console.
 
 ```{r install, eval = FALSE}
-package_type <- if (.Platform$pkgType == "source") "source" else "binary"
-install.packages(c("RBBayes", "knitr", "rmarkdown"), type = package_type)
+install.packages("remotes")
+remotes::install_github("lapo-santi/RBBayes", upgrade = "never")
 ```
 
 ```{r install-optional, eval = FALSE}
 # Optional packages for diagnostics and partition search.
-install.packages(c("coda", "bayesplot", "salso"), type = package_type)
+install.packages(c("coda", "bayesplot", "salso"))
 ```
 
-For GitHub installation before the CRAN release, or to edit the C++ code, see the [Developer setup](https://lapo-santi.github.io/RBBayes/tutorial.html#developer-build-from-source).
-
 ## Load packages
+
+Start here during the presentation and run the labelled chunks in order.
 
 ```{r packages}
 library(RBBayes)
