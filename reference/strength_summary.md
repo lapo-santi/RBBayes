@@ -51,6 +51,6 @@ fit <- fit_model(data, bt_sbm_model(),
                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 strength_summary(fit)
 #>     item      mean median     lower    upper
-#> 1 Item_1 1.0065677      1 0.7059074 1.272129
-#> 2 Item_2 0.9934323      1 0.7278711 1.294093
+#> 1 Item_2 1.0362308      1 0.8393364 1.475492
+#> 2 Item_1 0.9637692      1 0.5245079 1.160664
 ```

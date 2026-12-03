@@ -226,12 +226,9 @@ but they make it easy to spot a trace that is stuck or still
 drifting.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mcmc_diagnostics.html">mcmc_diagnostics</a></span><span class="op">(</span><span class="va">tiered_pl</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          quantity        mean        sd      ess      mcse</span></span>
-<span><span class="co">#&gt; 1 n_item_clusters    2.263333 0.9919351 23.00151 0.2068260</span></span>
-<span><span class="co">#&gt; 2  log_likelihood -406.622999 3.3293552 24.45201 0.6732911</span></span>
-<span><span class="co">#&gt;   autocorrelation_lag_1</span></span>
-<span><span class="co">#&gt; 1             0.7339248</span></span>
-<span><span class="co">#&gt; 2             0.6772591</span></span>
+<span><span class="co">#&gt;          quantity        mean       sd      ess      mcse autocorrelation_lag_1</span></span>
+<span><span class="co">#&gt; 1 n_item_clusters    2.026667 1.129990 17.67711 0.2687628             0.8056810</span></span>
+<span><span class="co">#&gt; 2  log_likelihood -408.242026 3.845995 20.87981 0.8416768             0.7742576</span></span>
 <span><span class="fu"><a href="../reference/plot_mcmc_traces.html">plot_mcmc_traces</a></span><span class="op">(</span><span class="va">tiered_pl</span><span class="op">)</span></span></code></pre></div>
 <p><img src="pl-ranking-models_files/figure-html/diagnostics-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 <p>For model comparison, log_lik() returns one likelihood contribution

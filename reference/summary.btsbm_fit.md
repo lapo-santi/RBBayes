@@ -53,8 +53,8 @@ summary(fit)
 #> MCMC:    60 iterations, 30 burn-in, 30 retained draws (0.0 s)
 #> 
 #> Posterior number of blocks, Pr(K = k | y):
-#>   1   2 
-#> 0.8 0.2 
+#>     1     2 
+#> 0.767 0.233 
 #> 
 #> Point estimate of the partition (block 1 = strongest):
 #>   Block 1 (2 items): Item_1, Item_2

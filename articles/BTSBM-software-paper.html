@@ -571,31 +571,67 @@ Quantity
 <th style="text-align:right;">
 12
 </th>
+<th style="text-align:right;">
+13
+</th>
+<th style="text-align:right;">
+14
+</th>
+<th style="text-align:right;">
+15
+</th>
+<th style="text-align:right;">
+16
+</th>
+<th style="text-align:right;">
+17
+</th>
+<th style="text-align:right;">
+18
+</th>
 </tr></thead>
 <tbody><tr>
 <td style="text-align:left;">
 Posterior probability
 </td>
 <td style="text-align:right;">
-0.195
+0.035
 </td>
 <td style="text-align:right;">
-0.235
+0.145
 </td>
 <td style="text-align:right;">
-0.235
+0.14
+</td>
+<td style="text-align:right;">
+0.13
 </td>
 <td style="text-align:right;">
 0.11
 </td>
 <td style="text-align:right;">
-0.05
+0.095
 </td>
 <td style="text-align:right;">
-0.085
+0.075
 </td>
 <td style="text-align:right;">
 0.045
+</td>
+<td style="text-align:right;">
+0.06
+</td>
+<td style="text-align:right;">
+0.045
+</td>
+<td style="text-align:right;">
+0.015
+</td>
+<td style="text-align:right;">
+0.015
+</td>
+<td style="text-align:right;">
+0.035
 </td>
 <td style="text-align:right;">
 0.025
@@ -604,7 +640,7 @@ Posterior probability
 0.015
 </td>
 <td style="text-align:right;">
-0.005
+0.015
 </td>
 </tr></tbody>
 </table>
@@ -954,8 +990,8 @@ each available scalar trace. <code><a href="../reference/plot_mcmc_traces.html">
 <p><strong>Example</strong></p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mcmc_diagnostics.html">mcmc_diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          quantity mean       sd     ess      mcse autocorrelation_lag_1</span></span>
-<span><span class="co">#&gt; 1 n_item_clusters 5.27 2.041553 26.0728 0.3998222             0.6795725</span></span>
+<span><span class="co">#&gt;          quantity  mean      sd      ess     mcse autocorrelation_lag_1</span></span>
+<span><span class="co">#&gt; 1 n_item_clusters 7.875 3.68746 8.900955 1.235973             0.8636085</span></span>
 <span><span class="fu"><a href="../reference/plot_mcmc_traces.html">plot_mcmc_traces</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="BTSBM-software-paper_files/figure-html/diagnostics-1.png" class="r-plt" alt="" width="88%" style="display: block; margin: auto;"></p>
 <p>The short chain used here keeps the vignette quick to build. A
@@ -1011,8 +1047,8 @@ by the common fit interface.</p>
 <span>  <span class="st">"Install 'loo' to run the predictive comparison."</span></span>
 <span><span class="op">}</span></span>
 <span><span class="co">#&gt;      model elpd_diff se_diff p_worse       diag_diff        diag_elpd</span></span>
-<span><span class="co">#&gt;  clustered       0.0     0.0      NA                 33 k_psis &gt; 0.57</span></span>
-<span><span class="co">#&gt;     simple      -3.3     2.7    0.88 |elpd_diff| &lt; 4  8 k_psis &gt; 0.57</span></span></code></pre></div>
+<span><span class="co">#&gt;  clustered       0.0     0.0      NA                 26 k_psis &gt; 0.57</span></span>
+<span><span class="co">#&gt;     simple      -1.8     1.9    0.83 |elpd_diff| &lt; 4  8 k_psis &gt; 0.57</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="btsbm-design-software-architecture-assumptions-and-scope">

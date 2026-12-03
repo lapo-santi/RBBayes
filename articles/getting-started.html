@@ -164,11 +164,11 @@ reporting only the most frequent value.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/posterior_K_table.html">posterior_K_table</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   K draws probability</span></span>
-<span><span class="co">#&gt; 1 2    67       0.335</span></span>
-<span><span class="co">#&gt; 2 3    49       0.245</span></span>
-<span><span class="co">#&gt; 3 4    44       0.220</span></span>
-<span><span class="co">#&gt; 4 5    30       0.150</span></span>
-<span><span class="co">#&gt; 5 6    10       0.050</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 2    13       0.065</span></span>
+<span><span class="co">#&gt; 2 3    28       0.140</span></span>
+<span><span class="co">#&gt; 3 4    53       0.265</span></span>
+<span><span class="co">#&gt; 4 5    43       0.215</span></span>
+<span><span class="co">#&gt; 5 6    63       0.315</span></span></code></pre></div>
 <p>Concentrated probability on one value means the data resolve the
 number of tiers clearly. Probability spread across adjacent values means
 that the broad hierarchy is supported but its precise resolution remains
@@ -224,8 +224,8 @@ reasons to run longer chains or reconsider the model.</p>
 <p><img src="getting-started_files/figure-html/trace-plot-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mcmc_diagnostics.html">mcmc_diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          quantity  mean       sd      ess     mcse autocorrelation_lag_1</span></span>
-<span><span class="co">#&gt; 1 n_item_clusters 3.335 1.224858 84.64223 0.133135             0.5153628</span></span></code></pre></div>
+<span><span class="co">#&gt;          quantity  mean       sd      ess      mcse autocorrelation_lag_1</span></span>
+<span><span class="co">#&gt; 1 n_item_clusters 4.575 1.245847 82.18449 0.1374263             0.4725732</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>

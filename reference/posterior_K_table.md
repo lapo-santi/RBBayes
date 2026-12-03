@@ -48,6 +48,6 @@ fit <- fit_model(data, bt_sbm_model(),
                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 posterior_K_table(fit)
 #>   K draws probability
-#> 1 1    24         0.8
-#> 2 2     6         0.2
+#> 1 1    23   0.7666667
+#> 2 2     7   0.2333333
 ```

@@ -377,9 +377,9 @@ pretty_table_K_distribution(
 )
 ```
 
-| Quantity              |     3 |     4 |     5 |    6 |    7 |     8 |     9 |    10 |    11 |    12 |
-|:----------------------|------:|------:|------:|-----:|-----:|------:|------:|------:|------:|------:|
-| Posterior probability | 0.195 | 0.235 | 0.235 | 0.11 | 0.05 | 0.085 | 0.045 | 0.025 | 0.015 | 0.005 |
+| Quantity | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
+|:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Posterior probability | 0.035 | 0.145 | 0.14 | 0.13 | 0.11 | 0.095 | 0.075 | 0.045 | 0.06 | 0.045 | 0.015 | 0.015 | 0.035 | 0.025 | 0.015 | 0.015 |
 
 ## `plot_block_adjacency`: Display outcomes in posterior block order
 
@@ -609,8 +609,8 @@ returns a `ggplot` object.
 ``` r
 
 mcmc_diagnostics(fit)
-#>          quantity mean       sd     ess      mcse autocorrelation_lag_1
-#> 1 n_item_clusters 5.27 2.041553 26.0728 0.3998222             0.6795725
+#>          quantity  mean      sd      ess     mcse autocorrelation_lag_1
+#> 1 n_item_clusters 7.875 3.68746 8.900955 1.235973             0.8636085
 plot_mcmc_traces(fit)
 ```
 
@@ -667,8 +667,8 @@ if (requireNamespace("loo", quietly = TRUE)) {
   "Install 'loo' to run the predictive comparison."
 }
 #>      model elpd_diff se_diff p_worse       diag_diff        diag_elpd
-#>  clustered       0.0     0.0      NA                 33 k_psis > 0.57
-#>     simple      -3.3     2.7    0.88 |elpd_diff| < 4  8 k_psis > 0.57
+#>  clustered       0.0     0.0      NA                 26 k_psis > 0.57
+#>     simple      -1.8     1.9    0.83 |elpd_diff| < 4  8 k_psis > 0.57
 ```
 
 ## `BTSBM-design`: Software architecture, assumptions, and scope

@@ -201,12 +201,9 @@ it easy to spot a trace that is stuck or still drifting.
 ``` r
 
 mcmc_diagnostics(tiered_pl)
-#>          quantity        mean        sd      ess      mcse
-#> 1 n_item_clusters    2.263333 0.9919351 23.00151 0.2068260
-#> 2  log_likelihood -406.622999 3.3293552 24.45201 0.6732911
-#>   autocorrelation_lag_1
-#> 1             0.7339248
-#> 2             0.6772591
+#>          quantity        mean       sd      ess      mcse autocorrelation_lag_1
+#> 1 n_item_clusters    2.026667 1.129990 17.67711 0.2687628             0.8056810
+#> 2  log_likelihood -408.242026 3.845995 20.87981 0.8416768             0.7742576
 plot_mcmc_traces(tiered_pl)
 ```
 

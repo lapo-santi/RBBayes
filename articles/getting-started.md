@@ -106,11 +106,11 @@ it is more informative than reporting only the most frequent value.
 
 posterior_K_table(fit)
 #>   K draws probability
-#> 1 2    67       0.335
-#> 2 3    49       0.245
-#> 3 4    44       0.220
-#> 4 5    30       0.150
-#> 5 6    10       0.050
+#> 1 2    13       0.065
+#> 2 3    28       0.140
+#> 3 4    53       0.265
+#> 4 5    43       0.215
+#> 5 6    63       0.315
 ```
 
 Concentrated probability on one value means the data resolve the number
@@ -178,8 +178,8 @@ plot_mcmc_traces(fit)
 ``` r
 
 mcmc_diagnostics(fit)
-#>          quantity  mean       sd      ess     mcse autocorrelation_lag_1
-#> 1 n_item_clusters 3.335 1.224858 84.64223 0.133135             0.5153628
+#>          quantity  mean       sd      ess      mcse autocorrelation_lag_1
+#> 1 n_item_clusters 4.575 1.245847 82.18449 0.1374263             0.4725732
 ```
 
 ## Where to go next

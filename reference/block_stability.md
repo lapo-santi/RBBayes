@@ -56,6 +56,6 @@ data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 fit <- fit_model(data, bt_sbm_model(),
                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 block_stability(fit)
-#>   block size together split merged        members
-#> 1     1    2      0.8   0.2      0 Item_1, Item_2
+#>   block size  together     split merged        members
+#> 1     1    2 0.7666667 0.2333333      0 Item_1, Item_2
 ```

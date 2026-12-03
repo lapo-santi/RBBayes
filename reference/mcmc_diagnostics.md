@@ -29,6 +29,6 @@ data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 fit <- fit_model(data, bt_sbm_model(),
                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 mcmc_diagnostics(fit)
-#>          quantity mean        sd ess       mcse autocorrelation_lag_1
-#> 1 n_item_clusters  1.2 0.4068381  30 0.07427814            -0.2331262
+#>          quantity     mean        sd ess       mcse autocorrelation_lag_1
+#> 1 n_item_clusters 1.233333 0.4301831  30 0.07854032            -0.2608696
 ```

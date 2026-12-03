@@ -30,7 +30,7 @@ data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 fit <- fit_model(data, bt_sbm_model(),
                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 posterior_similarity(fit)
-#>      [,1] [,2]
-#> [1,]  1.0  0.8
-#> [2,]  0.8  1.0
+#>           [,1]      [,2]
+#> [1,] 1.0000000 0.7666667
+#> [2,] 0.7666667 1.0000000
 ```
