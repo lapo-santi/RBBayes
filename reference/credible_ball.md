@@ -77,14 +77,13 @@ estimation and credible balls. *Bayesian Analysis*, 13(2), 559–626.
 data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 # A short run illustrates the interface; use longer runs for inference.
 fit <- fit_model(data, bt_sbm_model(),
-                 mcmc_control(iter = 60, warmup = 30, seed = 1))
+                 mcmc_control(iter = 60, burnin = 30, seed = 1))
 credible_ball(fit)
-#> Warning: The number of clusters equals the default maximum possible number of clusters.
 #> <credible ball for the item partition x>
-#>   95% ball, VI radius -0.000 (contains 100.0% of draws; method: native)
+#>   95% ball, VI radius 1.000 (contains 100.0% of draws; method: native)
 #>   Number of blocks K:
 #>     point estimate        1
 #>     upper vertical bound  1  (coarsest partition in the ball)
-#>     lower vertical bound  1  (finest partition in the ball)
-#>     horizontal bound      1  (furthest partition from the estimate)
+#>     lower vertical bound  2  (finest partition in the ball)
+#>     horizontal bound      2  (furthest partition from the estimate)
 ```

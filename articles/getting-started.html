@@ -141,14 +141,14 @@ over possible player tiers. You can use finite_partition(max_clusters =
 <h2 id="fit-the-model">3. Fit the model<a class="anchor" aria-label="anchor" href="#fit-the-model"></a>
 </h2>
 <p>An MCMC fit produces many plausible values rather than one single
-answer. warmup draws are discarded; the remaining draws represent
+answer. burn-in draws are discarded; the remaining draws represent
 posterior uncertainty. The short chain below is suitable for a tutorial.
 Use longer, multiple chains in a real study.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_model.html">fit_model</a></span><span class="op">(</span></span>
 <span>  <span class="va">tennis</span>,</span>
 <span>  <span class="va">model</span>,</span>
-<span>  <span class="fu"><a href="../reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">400</span>, warmup <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">400</span>, burnin <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">fit</span></span>
 <span><span class="co">#&gt; &lt;btsbm_fit&gt; Bradley-Terry stochastic block model (BT-SBM), items share block strengths </span></span>
@@ -164,9 +164,11 @@ reporting only the most frequent value.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/posterior_K_table.html">posterior_K_table</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   K draws probability</span></span>
-<span><span class="co">#&gt; 1 1    18       0.090</span></span>
-<span><span class="co">#&gt; 2 2   177       0.885</span></span>
-<span><span class="co">#&gt; 3 3     5       0.025</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 2    67       0.335</span></span>
+<span><span class="co">#&gt; 2 3    49       0.245</span></span>
+<span><span class="co">#&gt; 3 4    44       0.220</span></span>
+<span><span class="co">#&gt; 4 5    30       0.150</span></span>
+<span><span class="co">#&gt; 5 6    10       0.050</span></span></code></pre></div>
 <p>Concentrated probability on one value means the data resolve the
 number of tiers clearly. Probability spread across adjacent values means
 that the broad hierarchy is supported but its precise resolution remains
@@ -222,8 +224,8 @@ reasons to run longer chains or reconsider the model.</p>
 <p><img src="getting-started_files/figure-html/trace-plot-1.png" class="r-plt" alt="" width="672" style="display: block; margin: auto;"></p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mcmc_diagnostics.html">mcmc_diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          quantity  mean       sd      ess       mcse autocorrelation_lag_1</span></span>
-<span><span class="co">#&gt; 1 n_item_clusters 1.935 0.333664 33.87867 0.05732528             0.6839837</span></span></code></pre></div>
+<span><span class="co">#&gt;          quantity  mean       sd      ess     mcse autocorrelation_lag_1</span></span>
+<span><span class="co">#&gt; 1 n_item_clusters 3.335 1.224858 84.64223 0.133135             0.5153628</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>

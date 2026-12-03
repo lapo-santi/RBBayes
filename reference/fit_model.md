@@ -35,6 +35,12 @@ An object of class `btsbm_fit`.
 
 ## Details
 
+After sampling strengths, BT refreshes their total from a Gamma
+distribution with shape equal to the prior shape times the number of
+players, and with the prior rate. BT–SBM uses the number of occupied
+blocks in the current draw instead. The update preserves the shares of
+the total strength.
+
 BT–SBM reporting normalises the occupied block strengths to arithmetic
 mean one in each retained draw, then maps these strengths to players.
 Each occupied block contributes once, irrespective of its size. The fit
@@ -56,7 +62,7 @@ Graphical Statistics*, 21(1), 174–196.
 data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 # A short run illustrates the interface; use longer runs for inference.
 fit <- fit_model(data, bt_sbm_model(),
-                 mcmc_control(iter = 60, warmup = 30, seed = 1))
+                 mcmc_control(iter = 60, burnin = 30, seed = 1))
 fit
 #> <btsbm_fit> Bradley-Terry stochastic block model (BT-SBM), items share block strengths 
 #>   2 items; 30 retained posterior draws. Use summary() for results.

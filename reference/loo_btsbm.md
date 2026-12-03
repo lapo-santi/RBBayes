@@ -28,17 +28,16 @@ A `loo` object.
 data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 # A short run illustrates the interface; use longer runs for inference.
 fit <- fit_model(data, bt_sbm_model(),
-                 mcmc_control(iter = 60, warmup = 30, seed = 1))
+                 mcmc_control(iter = 60, burnin = 30, seed = 1))
 if (requireNamespace("loo", quietly = TRUE)) loo_btsbm(fit)
-#> Warning: Can't fit generalized Pareto distribution because all tail values are the same.
 #> Warning: Some Pareto k diagnostic values are too high. See help('pareto-k-diagnostic') for details.
 #> 
 #> Computed from 30 by 1 log-likelihood matrix.
 #> 
 #>          Estimate SE
-#> elpd_loo     -1.2 NA
-#> p_loo         0.0 NA
-#> looic         2.3 NA
+#> elpd_loo     -1.3 NA
+#> p_loo         0.1 NA
+#> looic         2.7 NA
 #> ------
 #> MCSE of elpd_loo is NA.
 #> MCSE and ESS estimates assume independent draws (r_eff=1).

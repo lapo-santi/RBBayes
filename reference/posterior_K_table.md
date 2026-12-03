@@ -45,8 +45,9 @@ A data frame (columns `K`, `draws`, `probability`) or a kable.
 data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 # A short run illustrates the interface; use longer runs for inference.
 fit <- fit_model(data, bt_sbm_model(),
-                 mcmc_control(iter = 60, warmup = 30, seed = 1))
+                 mcmc_control(iter = 60, burnin = 30, seed = 1))
 posterior_K_table(fit)
 #>   K draws probability
-#> 1 1    30           1
+#> 1 1    24         0.8
+#> 2 2     6         0.2
 ```

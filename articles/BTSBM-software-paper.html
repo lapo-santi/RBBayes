@@ -69,7 +69,7 @@
                         <h4 data-toc-skip class="author">Lapo Santi and
 Nial Friel</h4>
             
-            <h4 data-toc-skip class="date">2026-11-30</h4>
+            <h4 data-toc-skip class="date">2026-12-03</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/lapo-santi/RBBayes/blob/main/vignettes/BTSBM-software-paper.Rmd" class="external-link"><code>vignettes/BTSBM-software-paper.Rmd</code></a></small>
       <div class="d-none name"><code>BTSBM-software-paper.Rmd</code></div>
@@ -119,7 +119,7 @@ summaries, plots, diagnostics, and predictive-comparison functions.</p>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_model.html">fit_model</a></span><span class="op">(</span></span>
 <span>  <span class="va">pairwise</span>,</span>
 <span>  <span class="va">model</span>,</span>
-<span>  <span class="fu"><a href="../reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">2000</span>, warmup <span class="op">=</span> <span class="fl">1000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">2000</span>, burnin <span class="op">=</span> <span class="fl">1000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/pretty_table_K_distribution.html">pretty_table_K_distribution</a></span><span class="op">(</span><span class="va">fit</span>, p_min <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
@@ -330,7 +330,7 @@ initial states.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span></span>
 <span>  iter <span class="op">=</span> <span class="fl">2000</span>,</span>
-<span>  warmup <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">iter</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
+<span>  burnin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">iter</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  store <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"minimal"</span>, <span class="st">"augmented"</span><span class="op">)</span>,</span>
 <span>  init_item_cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -355,8 +355,8 @@ initial states.</p>
 <td>Total number of MCMC iterations.</td>
 </tr>
 <tr class="even">
-<td><code>warmup</code></td>
-<td>Number of initial iterations discarded as warmup.</td>
+<td><code>burnin</code></td>
+<td>Number of initial iterations discarded as burn-in.</td>
 </tr>
 <tr class="odd">
 <td><code>seed</code></td>
@@ -391,7 +391,7 @@ models.</td>
 <p>An object of class <code>btsbm_mcmc_control</code>.</p>
 <p><strong>Example</strong></p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">control</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">400</span>, warmup <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">124</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">control</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">400</span>, burnin <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">124</span><span class="op">)</span></span>
 <span><span class="va">control</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -557,7 +557,19 @@ Quantity
 7
 </th>
 <th style="text-align:right;">
+8
+</th>
+<th style="text-align:right;">
 9
+</th>
+<th style="text-align:right;">
+10
+</th>
+<th style="text-align:right;">
+11
+</th>
+<th style="text-align:right;">
+12
 </th>
 </tr></thead>
 <tbody><tr>
@@ -565,19 +577,31 @@ Quantity
 Posterior probability
 </td>
 <td style="text-align:right;">
-0.475
-</td>
-<td style="text-align:right;">
-0.275
-</td>
-<td style="text-align:right;">
 0.195
 </td>
 <td style="text-align:right;">
-0.025
+0.235
+</td>
+<td style="text-align:right;">
+0.235
+</td>
+<td style="text-align:right;">
+0.11
+</td>
+<td style="text-align:right;">
+0.05
+</td>
+<td style="text-align:right;">
+0.085
+</td>
+<td style="text-align:right;">
+0.045
 </td>
 <td style="text-align:right;">
 0.025
+</td>
+<td style="text-align:right;">
+0.015
 </td>
 <td style="text-align:right;">
 0.005
@@ -930,8 +954,8 @@ each available scalar trace. <code><a href="../reference/plot_mcmc_traces.html">
 <p><strong>Example</strong></p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mcmc_diagnostics.html">mcmc_diagnostics</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt;          quantity mean       sd      ess      mcse autocorrelation_lag_1</span></span>
-<span><span class="co">#&gt; 1 n_item_clusters 3.87 1.052921 35.20167 0.1774656              0.699808</span></span>
+<span><span class="co">#&gt;          quantity mean       sd     ess      mcse autocorrelation_lag_1</span></span>
+<span><span class="co">#&gt; 1 n_item_clusters 5.27 2.041553 26.0728 0.3998222             0.6795725</span></span>
 <span><span class="fu"><a href="../reference/plot_mcmc_traces.html">plot_mcmc_traces</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="BTSBM-software-paper_files/figure-html/diagnostics-1.png" class="r-plt" alt="" width="88%" style="display: block; margin: auto;"></p>
 <p>The short chain used here keeps the vignette quick to build. A
@@ -975,7 +999,7 @@ by the common fit interface.</p>
 <code class="sourceCode R"><span><span class="va">simple_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_model.html">fit_model</a></span><span class="op">(</span></span>
 <span>  <span class="va">pairwise</span>,</span>
 <span>  <span class="fu"><a href="../reference/bt_model.html">bt_model</a></span><span class="op">(</span>shape_lambda <span class="op">=</span> <span class="fl">2</span>, rate_lambda <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Special.html" class="external-link">digamma</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">400</span>, warmup <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">125</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">400</span>, burnin <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">125</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"loo"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -986,9 +1010,9 @@ by the common fit interface.</p>
 <span><span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
 <span>  <span class="st">"Install 'loo' to run the predictive comparison."</span></span>
 <span><span class="op">}</span></span>
-<span><span class="co">#&gt;      model elpd_diff se_diff p_worse diag_diff        diag_elpd</span></span>
-<span><span class="co">#&gt;  clustered       0.0     0.0      NA           38 k_psis &gt; 0.57</span></span>
-<span><span class="co">#&gt;     simple      -4.5     3.5    0.90            5 k_psis &gt; 0.57</span></span></code></pre></div>
+<span><span class="co">#&gt;      model elpd_diff se_diff p_worse       diag_diff        diag_elpd</span></span>
+<span><span class="co">#&gt;  clustered       0.0     0.0      NA                 33 k_psis &gt; 0.57</span></span>
+<span><span class="co">#&gt;     simple      -3.3     2.7    0.88 |elpd_diff| &lt; 4  8 k_psis &gt; 0.57</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="btsbm-design-software-architecture-assumptions-and-scope">

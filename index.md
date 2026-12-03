@@ -145,7 +145,7 @@ fit <- fit_model(
     latent_strength = latent_strength(shape = 4, rate = exp(digamma(4))),
     item_clustering = gnedin_prior(gnedin_hyperparameter = 0.8)
   ),
-  mcmc_control(iter = 500, warmup = 250, seed = 1)
+  mcmc_control(iter = 500, burnin = 250, seed = 1)
 )
 
 # keep uncertainty in K and block membership visible

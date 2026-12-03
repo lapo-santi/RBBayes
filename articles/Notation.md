@@ -87,13 +87,13 @@ pitman_yor_prior(concentration = 1, discount = 0.2)
 finite_partition(max_clusters = 4, concentration = 1)
 ```
 
-If `iter` is the total number of iterations and `warmup` is the
+If `iter` is the total number of iterations and `burnin` is the
 discarded prefix, the number of saved draws is
 
-\\ S=\texttt{iter}-\texttt{warmup}. \\
+\\ S=\texttt{iter}-\texttt{burnin}. \\
 
 These names are shared by BT and PL models through
-`mcmc_control(iter, warmup, seed, ...)`.
+`mcmc_control(iter, burnin, seed, ...)`.
 
 ## The `btsbm_fit` object
 
@@ -184,7 +184,7 @@ model <- bt_sbm_model(
 fit <- fit_model(
   pairwise,
   model,
-  mcmc_control(iter = 400, warmup = 200, seed = 2)
+  mcmc_control(iter = 400, burnin = 200, seed = 2)
 )
 
 dim(fit$draws$item_cluster)       # S x n
@@ -206,7 +206,7 @@ plot_assignment_probabilities(fit)
   [`as_bt_data()`](https://lapo-santi.github.io/RBBayes/reference/as_bt_data.md);
   PL models require data from
   [`as_rankings()`](https://lapo-santi.github.io/RBBayes/reference/as_rankings.md).
-- `warmup` must be smaller than `iter`, and partition priors must
+- `burnin` must be smaller than `iter`, and partition priors must
   satisfy their documented parameter constraints.
 
 This interface keeps data preparation, model specification, computation,

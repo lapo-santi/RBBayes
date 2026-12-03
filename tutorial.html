@@ -52,7 +52,7 @@
 <div class="mb-3">
 <p><a class="btn btn-primary me-2 mb-2" href="tutorial/RBBayes-tutorial.zip" download>Download course files</a> <a class="btn btn-outline-primary mb-2" href="tutorial/RBBayes-tutorial.html">Read the worked tutorial</a></p>
 </div>
-<p>The ZIP contains an RStudio Project, the editable tutorial, a plain R script and a setup script. No real data need downloading: the package supplies the datasets used in the practicals.</p>
+<p>The ZIP contains an RStudio Project, the editable tutorial, a plain R script and a setup script. The practicals use ATP matches from RBBayes and observed sushi rankings from BayesMallows. The setup script installs both packages.</p>
 <table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th align="left">File</th>
 <th align="left">Use it for</th>
 </tr></thead><tbody><tr><td align="left"><a href="tutorial/RBBayes-tutorial.Rmd" download="RBBayes-tutorial.Rmd">R Markdown tutorial</a></td>
@@ -98,7 +98,7 @@
 <h2 id="id_3-install-the-r-packages">3. Install the R packages<a class="anchor" aria-label="anchor" href="#id_3-install-the-r-packages"></a></h2>
 <p>For the workshop, install RBBayes from GitHub. Install the <a href="#developer-build-from-source">build tools</a> for your operating system, then run these two lines once in the <strong>RStudio Console</strong>. The same commands are in <code>install-packages.R</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remotes"</span>, <span class="st">"BayesMallows"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"lapo-santi/RBBayes"</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span></code></pre></div>
 <p>Restart R if you updated an already loaded copy of RBBayes.</p>
 <p>For the diagnostic and partition-search sections used in class, also run:</p>

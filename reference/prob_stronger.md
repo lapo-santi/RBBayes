@@ -32,12 +32,12 @@ posterior mean strength.
 # \donttest{
 data <- tennis_tiered_toy(seed = 1)
 fit <- fit_model(data, bt_model(shape_lambda = 2),
-                 mcmc_control(iter = 400, warmup = 200, seed = 1))
+                 mcmc_control(iter = 400, burnin = 200, seed = 1))
 round(prob_stronger(fit)[1:4, 1:4], 2)
-#>           Dan Moss Cara Reed Alex Vale Jack Ford
-#> Dan Moss        NA      0.72      0.74      0.87
-#> Cara Reed     0.28        NA      0.56      0.62
-#> Alex Vale     0.26      0.44        NA      0.57
-#> Jack Ford     0.13      0.38      0.43        NA
+#>           Dan Moss Alex Vale Cara Reed Jack Ford
+#> Dan Moss        NA      0.55      0.64      0.72
+#> Alex Vale     0.45        NA      0.52      0.60
+#> Cara Reed     0.36      0.48        NA      0.55
+#> Jack Ford     0.28      0.41      0.45        NA
 # }
 ```

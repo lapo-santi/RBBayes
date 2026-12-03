@@ -10,8 +10,9 @@ files](https://lapo-santi.github.io/RBBayes/tutorial/RBBayes-tutorial.zip)
 tutorial](https://lapo-santi.github.io/RBBayes/tutorial/RBBayes-tutorial.md)
 
 The ZIP contains an RStudio Project, the editable tutorial, a plain R
-script and a setup script. No real data need downloading: the package
-supplies the datasets used in the practicals.
+script and a setup script. The practicals use ATP matches from RBBayes
+and observed sushi rankings from BayesMallows. The setup script installs
+both packages.
 
 | File | Use it for |
 |:---|:---|
@@ -93,7 +94,7 @@ in `install-packages.R`.
 
 ``` r
 
-install.packages("remotes")
+install.packages(c("remotes", "BayesMallows"))
 remotes::install_github("lapo-santi/RBBayes", upgrade = "never")
 ```
 

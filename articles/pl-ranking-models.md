@@ -64,7 +64,7 @@ illustration; use longer, multiple chains in a real analysis.
 simple_pl <- fit_model(
   sushi,
   pl_model(shape_lambda = 1, rate_lambda = 1),
-  mcmc_control(iter = 600, warmup = 300, seed = 1)
+  mcmc_control(iter = 600, burnin = 300, seed = 1)
 )
 simple_pl
 #> <btsbm_fit> Plackett-Luce (PL), one strength per item 
@@ -106,7 +106,7 @@ tiered_pl <- fit_model(
   pl_sbm_model(
     item_clustering = gnedin_prior(gnedin_hyper = 0.5)
   ),
-  mcmc_control(iter = 600, warmup = 300, seed = 2)
+  mcmc_control(iter = 600, burnin = 300, seed = 2)
 )
 ```
 
@@ -146,7 +146,7 @@ mixture_fit <- fit_model(
   pl_mixture_model(
     ranking_clustering = dirichlet_process_prior(concentration = 1)
   ),
-  mcmc_control(iter = 400, warmup = 200, seed = 4)
+  mcmc_control(iter = 400, burnin = 200, seed = 4)
 )
 ```
 
@@ -174,7 +174,7 @@ lbm_fit <- fit_model(
     ranking_clustering = finite_partition(max_clusters = 3),
     item_clustering = finite_partition(max_clusters = 3)
   ),
-  mcmc_control(iter = 400, warmup = 200, seed = 6)
+  mcmc_control(iter = 400, burnin = 200, seed = 6)
 )
 ```
 

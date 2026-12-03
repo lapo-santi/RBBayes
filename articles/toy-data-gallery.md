@@ -33,7 +33,7 @@ tennis_fit <- fit_model(
   bt_sbm_model(
     item_clustering = finite_partition(max_clusters = 3)
   ),
-  mcmc_control(iter = 300, warmup = 150, seed = 2)
+  mcmc_control(iter = 300, burnin = 150, seed = 2)
 )
 ```
 
@@ -74,7 +74,7 @@ Then estimate item strengths and their uncertainty.
 sushi_fit <- fit_model(
   sushi,
   pl_model(),
-  mcmc_control(iter = 300, warmup = 150, seed = 4)
+  mcmc_control(iter = 300, burnin = 150, seed = 4)
 )
 ```
 
@@ -116,7 +116,7 @@ mixture_fit <- fit_model(
   pl_mixture_model(
     ranking_clustering = dirichlet_process_prior(concentration = 1)
   ),
-  mcmc_control(iter = 300, warmup = 150, seed = 6)
+  mcmc_control(iter = 300, burnin = 150, seed = 6)
 )
 ```
 
@@ -146,7 +146,7 @@ lbm_fit <- fit_model(
     ranking_clustering = finite_partition(max_clusters = 3),
     item_clustering = finite_partition(max_clusters = 3)
   ),
-  mcmc_control(iter = 300, warmup = 150, seed = 8)
+  mcmc_control(iter = 300, burnin = 150, seed = 8)
 )
 ```
 

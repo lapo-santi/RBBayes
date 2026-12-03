@@ -196,7 +196,7 @@
 <span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a></span>
 <span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_btsbm</span>(</span>
 <span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  pairwise, model,</span>
-<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">mcmc_control</span>(<span class="at">iter =</span> <span class="dv">2</span>_000, <span class="at">warmup =</span> <span class="dv">1</span>_000, <span class="at">chains =</span> <span class="dv">4</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">mcmc_control</span>(<span class="at">iter =</span> <span class="dv">2</span>_000, <span class="at">burnin =</span> <span class="dv">1</span>_000, <span class="at">chains =</span> <span class="dv">4</span>)</span>
 <span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>)</span></code></pre></div>
 <p>Equivalent convenience constructors are useful discoverability wrappers:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -333,7 +333,7 @@
 <span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/fit_btsbm.html">fit_btsbm</a></span><span class="op">(</span></span>
 <span>  <span class="va">data</span>, <span class="va">model</span>,</span>
-<span>  control <span class="op">=</span> <span class="fu"><a href="reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">500</span>, warmup <span class="op">=</span> <span class="fl">250</span>, seed <span class="op">=</span> <span class="fl">1</span>, store <span class="op">=</span> <span class="st">"minimal"</span><span class="op">)</span></span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">500</span>, burnin <span class="op">=</span> <span class="fl">250</span>, seed <span class="op">=</span> <span class="fl">1</span>, store <span class="op">=</span> <span class="st">"minimal"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
@@ -359,7 +359,7 @@
 <span>      <span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    control <span class="op">=</span> <span class="fu"><a href="reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span></span>
-<span>      iter <span class="op">=</span> <span class="va">T_iter</span>, warmup <span class="op">=</span> <span class="va">T_burn</span>, init_item_cluster <span class="op">=</span> <span class="va">init_x</span>,</span>
+<span>      iter <span class="op">=</span> <span class="va">T_iter</span>, burnin <span class="op">=</span> <span class="va">T_burn</span>, init_item_cluster <span class="op">=</span> <span class="va">init_x</span>,</span>
 <span>      store <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">store_z</span><span class="op">)</span> <span class="st">"augmented"</span> <span class="kw">else</span> <span class="st">"minimal"</span>, progress <span class="op">=</span> <span class="va">verbose</span></span>
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -401,7 +401,7 @@
 <span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>fit <span class="ot">&lt;-</span> <span class="fu">fit_btsbm</span>(</span>
 <span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>  rankings, model,</span>
 <span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">mcmc_control</span>(</span>
-<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>    <span class="at">iter =</span> <span class="dv">4</span>_000, <span class="at">warmup =</span> <span class="dv">1</span>_000, <span class="at">seed =</span> <span class="dv">42</span>,</span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>    <span class="at">iter =</span> <span class="dv">4</span>_000, <span class="at">burnin =</span> <span class="dv">1</span>_000, <span class="at">seed =</span> <span class="dv">42</span>,</span>
 <span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>    <span class="at">partition_moves =</span> <span class="fu">partition_moves</span>(</span>
 <span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a>      <span class="at">ranking_split_merge =</span> <span class="dv">1</span>, <span class="at">item_split_merge =</span> <span class="dv">1</span>,</span>
 <span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a>      <span class="at">pair_proposal =</span> <span class="st">"informed"</span>, <span class="at">restricted_scans =</span> <span class="dv">1</span></span>
@@ -435,7 +435,7 @@
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span>  <span class="fu"><a href="reference/fit_btsbm.html">fit_btsbm</a></span><span class="op">(</span><span class="fu"><a href="reference/as_rankings.html">as_pl_data</a></span><span class="op">(</span><span class="va">rho</span>, n_items <span class="op">=</span> <span class="va">n_items</span><span class="op">)</span>, <span class="va">model</span>,</span>
-<span>             <span class="fu"><a href="reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="va">n_iter</span>, warmup <span class="op">=</span> <span class="va">burn</span>, <span class="va">...</span><span class="op">)</span><span class="op">)</span></span>
+<span>             <span class="fu"><a href="reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="va">n_iter</span>, burnin <span class="op">=</span> <span class="va">burn</span>, <span class="va">...</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>This deliberately does not reproduce the PLuce runtime loader. Its C++ kernels become registered package code, <code>...</code> is validated by <code><a href="reference/mcmc_control.html">mcmc_control()</a></code>, and each returned fit has the same <code>btsbm_fit</code> contract as the existing BT models.</p>
 </div>

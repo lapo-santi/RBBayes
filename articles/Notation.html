@@ -67,7 +67,7 @@
 
       <h1>Notation and object dimensions for the common BTSBM interface</h1>
             
-            <h4 data-toc-skip class="date">2026-11-30</h4>
+            <h4 data-toc-skip class="date">2026-12-03</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/lapo-santi/RBBayes/blob/main/vignettes/Notation.Rmd" class="external-link"><code>vignettes/Notation.Rmd</code></a></small>
       <div class="d-none name"><code>Notation.Rmd</code></div>
@@ -213,13 +213,13 @@ partitions use one of the following common constructors:</p>
 <span><span class="fu"><a href="../reference/pitman_yor_prior.html">pitman_yor_prior</a></span><span class="op">(</span>concentration <span class="op">=</span> <span class="fl">1</span>, discount <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/finite_partition.html">finite_partition</a></span><span class="op">(</span>max_clusters <span class="op">=</span> <span class="fl">4</span>, concentration <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p>If <code>iter</code> is the total number of iterations and
-<code>warmup</code> is the discarded prefix, the number of saved draws
+<code>burnin</code> is the discarded prefix, the number of saved draws
 is</p>
 <p><span class="math display">\[
-S=\texttt{iter}-\texttt{warmup}.
+S=\texttt{iter}-\texttt{burnin}.
 \]</span></p>
 <p>These names are shared by BT and PL models through
-<code>mcmc_control(iter, warmup, seed, ...)</code>.</p>
+<code>mcmc_control(iter, burnin, seed, ...)</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="the-btsbm_fit-object">The <code>btsbm_fit</code> object<a class="anchor" aria-label="anchor" href="#the-btsbm_fit-object"></a>
@@ -355,7 +355,7 @@ this same observation-level definition.</p>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_model.html">fit_model</a></span><span class="op">(</span></span>
 <span>  <span class="va">pairwise</span>,</span>
 <span>  <span class="va">model</span>,</span>
-<span>  <span class="fu"><a href="../reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">400</span>, warmup <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/mcmc_control.html">mcmc_control</a></span><span class="op">(</span>iter <span class="op">=</span> <span class="fl">400</span>, burnin <span class="op">=</span> <span class="fl">200</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">draws</span><span class="op">$</span><span class="va">item_cluster</span><span class="op">)</span>       <span class="co"># S x n</span></span>
@@ -377,7 +377,7 @@ zero diagonal and unique item labels.</li>
 <li>BT models require data from <code><a href="../reference/as_bt_data.html">as_bt_data()</a></code>; PL models
 require data from <code><a href="../reference/as_rankings.html">as_rankings()</a></code>.</li>
 <li>
-<code>warmup</code> must be smaller than <code>iter</code>, and
+<code>burnin</code> must be smaller than <code>iter</code>, and
 partition priors must satisfy their documented parameter
 constraints.</li>
 </ul>

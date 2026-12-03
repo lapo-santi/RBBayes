@@ -40,7 +40,6 @@ A ggplot object.
 data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 # A short run illustrates the interface; use longer runs for inference.
 fit <- fit_model(data, bt_sbm_model(),
-                 mcmc_control(iter = 60, warmup = 30, seed = 1))
+                 mcmc_control(iter = 60, burnin = 30, seed = 1))
 plot_credible_ball(credible_ball(fit))
-#> Warning: The number of clusters equals the default maximum possible number of clusters.
 ```

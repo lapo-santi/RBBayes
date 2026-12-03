@@ -7,14 +7,15 @@ Set MCMC controls for an RBBayes fit
 ``` r
 mcmc_control(
   iter = 2000,
-  warmup = floor(iter/2),
+  burnin = floor(iter/2),
   seed = NULL,
   store = c("minimal", "augmented"),
   init_item_cluster = NULL,
   init_ranking_cluster = NULL,
   verbose = FALSE,
   progress_every = 1000L,
-  partition_moves = NULL
+  partition_moves = NULL,
+  warmup = NULL
 )
 ```
 
@@ -24,9 +25,9 @@ mcmc_control(
 
   Total MCMC iterations.
 
-- warmup:
+- burnin:
 
-  Number of warmup iterations.
+  Number of initial iterations to discard (burn-in).
 
 - seed:
 
@@ -57,6 +58,10 @@ mcmc_control(
   Optional result of
   [`partition_moves()`](https://lapo-santi.github.io/RBBayes/reference/partition_moves.md).
 
+- warmup:
+
+  Legacy alias for `burnin`. Supply only one of these arguments.
+
 ## Value
 
 An object of class `btsbm_mcmc_control`.
@@ -64,11 +69,11 @@ An object of class `btsbm_mcmc_control`.
 ## Examples
 
 ``` r
-mcmc_control(iter = 100, warmup = 50, seed = 1)
+mcmc_control(iter = 100, burnin = 50, seed = 1)
 #> $iter
 #> [1] 100
 #> 
-#> $warmup
+#> $burnin
 #> [1] 50
 #> 
 #> $seed

@@ -80,7 +80,7 @@ upper limit is scientifically justified.
 ## 3. Fit the model
 
 An MCMC fit produces many plausible values rather than one single
-answer. warmup draws are discarded; the remaining draws represent
+answer. burn-in draws are discarded; the remaining draws represent
 posterior uncertainty. The short chain below is suitable for a tutorial.
 Use longer, multiple chains in a real study.
 
@@ -89,7 +89,7 @@ Use longer, multiple chains in a real study.
 fit <- fit_model(
   tennis,
   model,
-  mcmc_control(iter = 400, warmup = 200, seed = 2)
+  mcmc_control(iter = 400, burnin = 200, seed = 2)
 )
 fit
 #> <btsbm_fit> Bradley-Terry stochastic block model (BT-SBM), items share block strengths 
@@ -106,9 +106,11 @@ it is more informative than reporting only the most frequent value.
 
 posterior_K_table(fit)
 #>   K draws probability
-#> 1 1    18       0.090
-#> 2 2   177       0.885
-#> 3 3     5       0.025
+#> 1 2    67       0.335
+#> 2 3    49       0.245
+#> 3 4    44       0.220
+#> 4 5    30       0.150
+#> 5 6    10       0.050
 ```
 
 Concentrated probability on one value means the data resolve the number
@@ -176,8 +178,8 @@ plot_mcmc_traces(fit)
 ``` r
 
 mcmc_diagnostics(fit)
-#>          quantity  mean       sd      ess       mcse autocorrelation_lag_1
-#> 1 n_item_clusters 1.935 0.333664 33.87867 0.05732528             0.6839837
+#>          quantity  mean       sd      ess     mcse autocorrelation_lag_1
+#> 1 n_item_clusters 3.335 1.224858 84.64223 0.133135             0.5153628
 ```
 
 ## Where to go next

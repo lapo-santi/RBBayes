@@ -46,7 +46,7 @@ model <- bt_sbm_model(
 fit <- fit_model(
   pairwise,
   model,
-  mcmc_control(iter = 2000, warmup = 1000, seed = 1)
+  mcmc_control(iter = 2000, burnin = 1000, seed = 1)
 )
 
 pretty_table_K_distribution(fit, p_min = 0)
@@ -223,7 +223,7 @@ chain lengths, seeds, or initial states.
 
 mcmc_control(
   iter = 2000,
-  warmup = floor(iter / 2),
+  burnin = floor(iter / 2),
   seed = NULL,
   store = c("minimal", "augmented"),
   init_item_cluster = NULL,
@@ -239,7 +239,7 @@ mcmc_control(
 | Argument | Description |
 |----|----|
 | `iter` | Total number of MCMC iterations. |
-| `warmup` | Number of initial iterations discarded as warmup. |
+| `burnin` | Number of initial iterations discarded as burn-in. |
 | `seed` | Optional integer seed for reproducibility. |
 | `store` | Store the minimal state or also keep latent augmentations. |
 | `init_item_cluster` | Optional initial item partition. |
@@ -255,7 +255,7 @@ An object of class `btsbm_mcmc_control`.
 
 ``` r
 
-control <- mcmc_control(iter = 400, warmup = 200, seed = 124)
+control <- mcmc_control(iter = 400, burnin = 200, seed = 124)
 control
 ```
 
@@ -377,9 +377,9 @@ pretty_table_K_distribution(
 )
 ```
 
-| Quantity              |     3 |     4 |     5 |     6 |     7 |     9 |
-|:----------------------|------:|------:|------:|------:|------:|------:|
-| Posterior probability | 0.475 | 0.275 | 0.195 | 0.025 | 0.025 | 0.005 |
+| Quantity              |     3 |     4 |     5 |    6 |    7 |     8 |     9 |    10 |    11 |    12 |
+|:----------------------|------:|------:|------:|-----:|-----:|------:|------:|------:|------:|------:|
+| Posterior probability | 0.195 | 0.235 | 0.235 | 0.11 | 0.05 | 0.085 | 0.045 | 0.025 | 0.015 | 0.005 |
 
 ## `plot_block_adjacency`: Display outcomes in posterior block order
 
@@ -609,8 +609,8 @@ returns a `ggplot` object.
 ``` r
 
 mcmc_diagnostics(fit)
-#>          quantity mean       sd      ess      mcse autocorrelation_lag_1
-#> 1 n_item_clusters 3.87 1.052921 35.20167 0.1774656              0.699808
+#>          quantity mean       sd     ess      mcse autocorrelation_lag_1
+#> 1 n_item_clusters 5.27 2.041553 26.0728 0.3998222             0.6795725
 plot_mcmc_traces(fit)
 ```
 
@@ -655,7 +655,7 @@ when they use the same observations.
 simple_fit <- fit_model(
   pairwise,
   bt_model(shape_lambda = 2, rate_lambda = exp(digamma(2))),
-  mcmc_control(iter = 400, warmup = 200, seed = 125)
+  mcmc_control(iter = 400, burnin = 200, seed = 125)
 )
 
 if (requireNamespace("loo", quietly = TRUE)) {
@@ -666,9 +666,9 @@ if (requireNamespace("loo", quietly = TRUE)) {
 } else {
   "Install 'loo' to run the predictive comparison."
 }
-#>      model elpd_diff se_diff p_worse diag_diff        diag_elpd
-#>  clustered       0.0     0.0      NA           38 k_psis > 0.57
-#>     simple      -4.5     3.5    0.90            5 k_psis > 0.57
+#>      model elpd_diff se_diff p_worse       diag_diff        diag_elpd
+#>  clustered       0.0     0.0      NA                 33 k_psis > 0.57
+#>     simple      -3.3     2.7    0.88 |elpd_diff| < 4  8 k_psis > 0.57
 ```
 
 ## `BTSBM-design`: Software architecture, assumptions, and scope
