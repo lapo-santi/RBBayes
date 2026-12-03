@@ -1,3 +1,15 @@
+test_that("Gnedin urn weights use the number of players excluding the focal player", {
+  gamma <- 0.8
+  for (sizes in list(1L, c(1L, 1L), c(2L, 3L))) {
+    m <- sum(sizes)
+    k <- length(sizes)
+    weights <- urn_GN(sizes, gamma)
+    expect_equal(sum(weights), m * (m + gamma))
+    expect_equal(weights[k + 1L] / sum(weights),
+                 k * (k - gamma) / (m * (m + gamma)))
+  }
+})
+
 test_that("prior count simulations agree with independently propagated probabilities", {
   n <- 20L
   B <- 100000L

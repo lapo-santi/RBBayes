@@ -137,7 +137,7 @@ urn_DP <- function(v_minus, alpha_PY) {
   c(v_minus, alpha_PY)
 }
 
-#' Urn weight: Gnedin heuristic
+#' Urn weight: Gnedin process
 #' @param v_minus integer sizes of occupied clusters (excluding focal item).
 #' @param gamma numeric parameter (>0).
 #' @return Numeric vector length \eqn{K+1}.
@@ -150,9 +150,9 @@ urn_DP <- function(v_minus, alpha_PY) {
 #' @noRd
 urn_GN <- function(v_minus, gamma) {
   K  <- length(v_minus)
-  n_ <- sum(v_minus) + 1L               # +1 for the focal item
-  c((v_minus + 1) * (n_ - K + gamma),
-    K^2 - K * gamma)
+  n_minus <- sum(v_minus)
+  c((v_minus + 1) * (n_minus - K + gamma),
+    K * (K - gamma))
 }
 
 #' Urn weight: Pitman–Yor process
