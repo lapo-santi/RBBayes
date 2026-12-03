@@ -4,7 +4,7 @@
 \alias{summary.btsbm_fit}
 \title{Summarise an RBBayes fit}
 \usage{
-\method{summary}{btsbm_fit}(object, credible_mass = 0.9, ...)
+\method{summary}{btsbm_fit}(object, credible_mass = 0.9, ..., scale = c("relative", "raw"))
 }
 \arguments{
 \item{object}{A \code{btsbm_fit} object.}
@@ -12,6 +12,8 @@
 \item{credible_mass}{Width of the reported credible intervals.}
 
 \item{...}{Unused.}
+
+\item{scale}{Use mean-normalised (\code{"relative"}) or stored (\code{"raw"}) strengths.}
 }
 \value{
 An object of class \code{summary.btsbm_fit}, a named list.
@@ -19,7 +21,7 @@ An object of class \code{summary.btsbm_fit}, a named list.
 \description{
 Collects the main features of a fit under self-explanatory names: the
 model, the data size, the priors, the MCMC run and the key posterior
-results. For models with item-specific strengths, the strength table uses
+results. For models with item-specific strengths, the strength table defaults to
 relative strengths (each strength divided by the arithmetic mean of all
 item strengths in a draw). For block models, it reports the posterior
 distribution of the number
@@ -30,6 +32,6 @@ because individual strengths are not the natural summary there.
 data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 # A short run illustrates the interface; use longer runs for inference.
 fit <- fit_model(data, bt_sbm_model(),
-                 mcmc_control(iter = 60, warmup = 30, seed = 1))
+                 mcmc_control(iter = 60, burnin = 30, seed = 1))
 summary(fit)
 }

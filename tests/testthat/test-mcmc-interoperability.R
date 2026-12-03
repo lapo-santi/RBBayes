@@ -1,7 +1,7 @@
-make_interop_fit <- function(seed = 12, iter = 30, warmup = 10) {
+make_interop_fit <- function(seed = 12, iter = 30, burnin = 10) {
   data <- as_bt_data(matrix(c(0, 8, 3, 2, 0, 5, 7, 5, 0), 3, 3, byrow = TRUE),
                      item_labels = c("A", "B", "C"))
-  fit_model(data, bt_model(), mcmc_control(iter = iter, warmup = warmup, seed = seed))
+  fit_model(data, bt_model(), mcmc_control(iter = iter, burnin = burnin, seed = seed))
 }
 
 test_that("fit_model is the canonical fitter and earlier names remain compatible", {
@@ -62,8 +62,8 @@ test_that("coda dispatch works and retains original iteration numbering", {
   expect_equal(coda::varnames(chains), colnames(as.matrix(fit)))
   expect_equal(dim(coda::gelman.diag(chains, autoburnin = FALSE,
                                     multivariate = FALSE)$psrf), c(3L, 2L))
-  expect_error(as_mcmc_chains(list(fit, make_interop_fit(iter = 31, warmup = 11))),
-               "equal warm-up")
+  expect_error(as_mcmc_chains(list(fit, make_interop_fit(iter = 31, burnin = 11))),
+               "equal burn-in")
 })
 
 test_that("bayesplot accepts fits directly and combined arrays", {
@@ -79,7 +79,7 @@ test_that("converters expose only fixed-dimensional quantities for latent models
   data <- sushi_toy(n_rankings = 8, rank_length = 3, seed = 1)
   models <- list(pl_model(), pl_sbm_model(), pl_mixture_model(), pl_lbm_model())
   for (model in models) {
-    fit <- fit_model(data, model, mcmc_control(iter = 16, warmup = 8, seed = 2))
+    fit <- fit_model(data, model, mcmc_control(iter = 16, burnin = 8, seed = 2))
     draws <- as.matrix(fit)
     expect_equal(nrow(draws), 8)
     expect_true(all(is.finite(draws)))

@@ -3,7 +3,7 @@ test_that("simple PL fitting returns a common fit object and ranking-level likel
   fit <- fit_btsbm(
     data,
     pl_model(),
-    mcmc_control(iter = 40, warmup = 20, seed = 2)
+    mcmc_control(iter = 40, burnin = 20, seed = 2)
   )
 
   expect_s3_class(fit, "btsbm_fit")
@@ -24,7 +24,7 @@ test_that("PL--SBM fitting records item partition and compatible likelihood", {
   fit <- fit_btsbm(
     data,
     pl_sbm_model(item_clustering = gnedin_prior(gnedin_hyper = 0.6)),
-    mcmc_control(iter = 35, warmup = 15, seed = 4)
+    mcmc_control(iter = 35, burnin = 15, seed = 4)
   )
 
   expect_s3_class(fit, "btsbm_fit")
@@ -54,7 +54,7 @@ test_that("PL--SBM accepts every exposed clustering-prior family", {
     fit_btsbm(
       data,
       pl_sbm_model(item_clustering = item_clustering),
-      mcmc_control(iter = 14, warmup = 7, seed = 13)
+      mcmc_control(iter = 14, burnin = 7, seed = 13)
     )
   })
 
@@ -65,7 +65,7 @@ test_that("PL--SBM accepts every exposed clustering-prior family", {
 
 test_that("PL mixture stores ranking groups, likelihoods, and diagnostics", {
   data <- sushi_toy(n_rankings = 10, rank_length = 3, seed = 9)
-  control <- mcmc_control(iter = 16, warmup = 8, seed = 10)
+  control <- mcmc_control(iter = 16, burnin = 8, seed = 10)
   model <- pl_mixture_model(
     ranking_clustering = dirichlet_process_prior(concentration = 1)
   )
@@ -89,7 +89,7 @@ test_that("PL--LBM stores both partitions and has deterministic seeded draws", {
     ranking_clustering = finite_partition(max_clusters = 3),
     item_clustering = finite_partition(max_clusters = 3)
   )
-  control <- mcmc_control(iter = 16, warmup = 8, seed = 12)
+  control <- mcmc_control(iter = 16, burnin = 8, seed = 12)
   expect_no_warning(first <- fit_btsbm(data, model, control))
   expect_no_warning(second <- fit_btsbm(data, model, control))
 

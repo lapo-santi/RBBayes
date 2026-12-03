@@ -1,7 +1,7 @@
 make_block_scale_fit <- function() {
   data <- as_bt_data(matrix(c(0, 2, 1, 1, 0, 2, 2, 1, 0), 3),
                      item_labels = c('A', 'B', 'C'))
-  fit <- fit_model(data, bt_model(), mcmc_control(iter = 4, warmup = 2, seed = 1))
+  fit <- fit_model(data, bt_model(), mcmc_control(iter = 4, burnin = 2, seed = 1))
   fit$model <- bt_sbm_model()
   # Unequal block sizes, a gap in the labels, and a second draw with K = 1.
   fit$draws$item_cluster <- rbind(c(1L, 1L, 3L), rep(2L, 3))
@@ -58,7 +58,7 @@ test_that('block size, unused labels and raw scale do not change the block refer
 test_that('new BT-SBM fits store mean-one block strengths alongside raw Gamma draws', {
   data <- simulate_data('bt-sbm', n_blocks = 2, latent_strength = c(4, 1),
                         players_per_block = c(4, 2), matches_per_pair = 3, seed = 5)
-  fit <- fit_model(data, bt_sbm_model(), mcmc_control(iter = 30, warmup = 15, seed = 6))
+  fit <- fit_model(data, bt_sbm_model(), mcmc_control(iter = 30, burnin = 15, seed = 6))
   blocks <- fit$draws$block_strength
   expect_length(blocks, 15)
   expect_equal(vapply(blocks, mean, numeric(1), na.rm = TRUE), rep(1, 15))
@@ -82,7 +82,7 @@ test_that('BT-SBM reporting preserves the raw chain and random-number state', {
   priors <- list(gnedin_prior(.5), dirichlet_process_prior(1),
                  pitman_yor_prior(1, .2), dirichlet_multinomial_prior(4, 1))
   for (i in seq_along(priors)) {
-    control <- mcmc_control(iter = 80, warmup = 40, seed = 100 + i, store = 'augmented')
+    control <- mcmc_control(iter = 80, burnin = 40, seed = 100 + i, store = 'augmented')
     fit <- fit_model(data, bt_sbm_model(shape_lambda = 2, item_clustering = priors[[i]]),
                      control)
     after_fit <- .Random.seed
@@ -90,7 +90,7 @@ test_that('BT-SBM reporting preserves the raw chain and random-number state', {
     set.seed(control$seed)
     raw <- do.call(gibbs_bt_sbm, c(list(
       w_ij = data$wins, a = 2, b = exp(digamma(2)), T_iter = control$iter,
-      T_burn = control$warmup, store_z = TRUE, verbose = FALSE), arguments))
+      T_burn = control$burnin, store_z = TRUE, verbose = FALSE), arguments))
     expect_identical(fit$draws$latent_strength, raw$lambda_samples)
     expect_identical(fit$draws$item_cluster, raw$x_samples)
     expect_identical(fit$draws$n_item_clusters, raw$K_per_iter)

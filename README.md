@@ -46,7 +46,7 @@ fit <- fit_model(
     shape_lambda = 4, rate_lambda = exp(digamma(4)),
     item_clustering = gnedin_prior(gnedin_hyper = 0.8)
   ),
-  mcmc_control(iter = 500, warmup = 250, seed = 1)
+  mcmc_control(iter = 500, burnin = 250, seed = 1)
 )
 
 posterior_K_table(fit)
@@ -69,7 +69,7 @@ fit_pl <- fit_model(
     shape_lambda = 1, rate_lambda = 1,
     item_clustering = gnedin_prior(gnedin_hyper = 0.5)
   ),
-  mcmc_control(iter = 600, warmup = 300, seed = 1)
+  mcmc_control(iter = 600, burnin = 300, seed = 1)
 )
 
 posterior_strength(fit_pl, summary = "mean")
@@ -146,13 +146,13 @@ It includes build tools, package installation and working-directory instructions
 
 ```r
 fit <- fit_model(tennis_tiered_toy(), bt_model(),
-                 mcmc_control(iter = 1000, warmup = 500, seed = 1))
+                 mcmc_control(iter = 1000, burnin = 500, seed = 1))
 chain <- coda::as.mcmc(fit)
 coda::effectiveSize(chain)
 bayesplot::mcmc_intervals(fit, regex_pars = "rel_strength")
 
 fit2 <- fit_model(fit$data, fit$model,
-                  mcmc_control(iter = 1000, warmup = 500, seed = 2))
+                  mcmc_control(iter = 1000, burnin = 500, seed = 2))
 chains <- as_mcmc_chains(list(fit, fit2))
 coda::gelman.diag(chains, autoburnin = FALSE, multivariate = FALSE)
 bayesplot::mcmc_trace(as_draws_array(list(fit, fit2)),

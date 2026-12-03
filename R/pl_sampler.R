@@ -72,7 +72,8 @@
   rankings <- data$rankings
   n <- data$n_items
   prior <- model$latent_strength
-  S <- control$iter - control$warmup
+  burnin <- .mcmc_burnin(control)
+  S <- control$iter - burnin
   wins <- .pl_win_counts(rankings, n)
 
   strength <- stats::rgamma(n, shape = prior$shape + 1, rate = prior$rate + 1)
@@ -88,7 +89,7 @@
     augmented <- .pl_draw_augmentation(rankings, strength)
     strength <- stats::rgamma(n, shape = prior$shape + wins, rate = prior$rate + augmented$exposure)
 
-    if (iter > control$warmup) {
+    if (iter > burnin) {
       save_i <- save_i + 1L
       latent_strength_draws[save_i, ] <- strength
       item_strength_draws[save_i, ] <- .normalise_strength(strength, model$identifiability$method)
@@ -169,7 +170,8 @@
   n <- data$n_items
   prior <- model$latent_strength
   partition <- model$item_clustering
-  S <- control$iter - control$warmup
+  burnin <- .mcmc_burnin(control)
+  S <- control$iter - burnin
   wins <- .pl_win_counts(rankings, n)
   x <- .initial_item_partition(n, partition, control$init_item_cluster)
   K_curr <- length(unique(x))
@@ -229,7 +231,7 @@
       )
     }
 
-    if (iter > control$warmup) {
+    if (iter > burnin) {
       save_i <- save_i + 1L
       item_cluster[save_i, ] <- x
       K_trace[save_i] <- K_curr

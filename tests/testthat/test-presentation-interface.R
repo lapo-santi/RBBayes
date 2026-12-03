@@ -9,7 +9,7 @@ test_that("summaries identify BT versus BT-SBM without changing the likelihood",
   data <- as_bt_data(matrix(c(0, 4, 1, 0), 2, 2))
   for (structure in c("BT", "BT-SBM")) {
     model <- if (structure == "BT") bt_model() else bt_sbm_model()
-    fit <- fit_preference(data, model, mcmc_control(iter = 20, warmup = 10, seed = 5))
+    fit <- fit_preference(data, model, mcmc_control(iter = 20, burnin = 10, seed = 5))
     result <- summary(fit)
     expect_equal(result$model, structure)
     expect_equal(result$likelihood, "Bradley-Terry")

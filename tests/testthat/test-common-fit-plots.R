@@ -4,7 +4,7 @@ test_that("common fit summaries and pairwise plots support a BT--SBM fit", {
   fit <- fit_btsbm(
     pairwise,
     bt_sbm_model(item_clustering = finite_partition(max_clusters = 3)),
-    mcmc_control(iter = 18, warmup = 9, seed = 102)
+    mcmc_control(iter = 18, burnin = 9, seed = 102)
   )
 
   summary_data <- strength_summary(fit, credible_mass = 0.8)
@@ -29,7 +29,7 @@ test_that("assignment probabilities condition on the requested cluster count", {
   fit <- fit_btsbm(
     pairwise,
     bt_sbm_model(item_clustering = finite_partition(max_clusters = 3)),
-    mcmc_control(iter = 24, warmup = 12, seed = 110)
+    mcmc_control(iter = 24, burnin = 12, seed = 110)
   )
   supported <- sort(unique(fit$draws$n_item_clusters))
   conditional_k <- supported[[1L]]
@@ -49,7 +49,7 @@ test_that("common fit plots support PL data and MCMC diagnostics", {
   fit <- fit_btsbm(
     rankings,
     pl_sbm_model(item_clustering = finite_partition(max_clusters = 3)),
-    mcmc_control(iter = 18, warmup = 9, seed = 104)
+    mcmc_control(iter = 18, burnin = 9, seed = 104)
   )
 
   positions <- plot(rankings, format = "positions")
@@ -68,7 +68,7 @@ test_that("similarity plots work for PL mixture and PL--LBM outputs", {
   mixture <- fit_btsbm(
     eurovision_toy(n_rankings = 12, rank_length = 4, seed = 105),
     pl_mixture_model(ranking_clustering = finite_partition(max_clusters = 3)),
-    mcmc_control(iter = 18, warmup = 9, seed = 106)
+    mcmc_control(iter = 18, burnin = 9, seed = 106)
   )
   lbm <- fit_btsbm(
     pl_lbm_toy(n_rankings = 12, rank_length = 4, seed = 107),
@@ -76,7 +76,7 @@ test_that("similarity plots work for PL mixture and PL--LBM outputs", {
       ranking_clustering = finite_partition(max_clusters = 3),
       item_clustering = finite_partition(max_clusters = 3)
     ),
-    mcmc_control(iter = 18, warmup = 9, seed = 108)
+    mcmc_control(iter = 18, burnin = 9, seed = 108)
   )
 
   expect_s3_class(plot_posterior_similarity(mixture, target = "ranking"), "ggplot")

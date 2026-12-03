@@ -1,6 +1,6 @@
 make_toy_sbm <- function() {
   data <- tennis_tiered_toy(seed = 3, matches_per_pair = 10)
-  fit_model(data, bt_sbm_model(shape_lambda = 2), mcmc_control(iter = 600, warmup = 300, seed = 4))
+  fit_model(data, bt_sbm_model(shape_lambda = 2), mcmc_control(iter = 600, burnin = 300, seed = 4))
 }
 
 test_that("model constructors accept shape_lambda and rate_lambda directly", {
@@ -64,6 +64,6 @@ test_that("the block palette returns K distinct colours for any K", {
 
 test_that("PL strengths have arithmetic mean one by default", {
   data <- sushi_toy(n_rankings = 10, rank_length = 3, seed = 1)
-  fit <- fit_model(data, pl_model(), mcmc_control(iter = 40, warmup = 20, seed = 2))
+  fit <- fit_model(data, pl_model(), mcmc_control(iter = 40, burnin = 20, seed = 2))
   expect_equal(unname(rowMeans(fit$draws$item_strength)), rep(1, 20))
 })

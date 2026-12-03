@@ -2,6 +2,9 @@
 
 ## Release preparation
 
+* Included the Gamma prior normalising constant in the BT–SBM Gibbs
+  weight for assigning an item to a new block.
+
 * Added `simulate_data(model = "bt")` and `simulate_data(model = "bt-sbm")`
   for paired comparisons with individual or shared block strengths. The older
   teaching-data generators remain available.

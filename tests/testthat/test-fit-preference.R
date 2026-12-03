@@ -1,7 +1,7 @@
 test_that("model-neutral fitting works for both likelihoods and preserves old results", {
   pairwise <- as_bt_data(matrix(c(0, 3, 1, 0), 2, 2))
   ranking <- as_rankings(matrix(c(1, 2, 2, 1), 2, 2, byrow = TRUE))
-  control <- mcmc_control(iter = 24, warmup = 12, seed = 12)
+  control <- mcmc_control(iter = 24, burnin = 12, seed = 12)
   for (example in list(list(data = pairwise, model = bt_model()),
                        list(data = ranking, model = pl_model()))) {
     neutral <- fit_preference(example$data, example$model, control)

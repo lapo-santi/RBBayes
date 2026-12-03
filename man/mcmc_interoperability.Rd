@@ -38,9 +38,9 @@ contains one chain. Warm-up is already excluded.
 
 as_draws_array returns an iteration by chain by parameter array.
 as_mcmc_chains returns a coda mcmc.list, retaining original iteration
-numbering. Its chains must also have equal warm-up lengths.
+numbering. Its chains must also have equal burn-in lengths.
 
-A coda mcmc object. Its first iteration is warmup + 1 and thin is 1.
+A coda mcmc object. Its first iteration is burnin + 1 and thin is 1.
 }
 \description{
 Columns are named after the items. \verb{rel_strength[<item>]} is the item's
@@ -73,8 +73,8 @@ have undefined convergence diagnostics. coda and bayesplot are optional.
 }
 \examples{
 data <- tennis_toy()
-fit1 <- fit_model(data, bt_model(), mcmc_control(iter = 60, warmup = 30, seed = 1))
-fit2 <- fit_model(data, bt_model(), mcmc_control(iter = 60, warmup = 30, seed = 2))
+fit1 <- fit_model(data, bt_model(), mcmc_control(iter = 60, burnin = 30, seed = 1))
+fit2 <- fit_model(data, bt_model(), mcmc_control(iter = 60, burnin = 30, seed = 2))
 as.matrix(fit1)
 as.array(fit1)
 as_draws_array(list(fit1, fit2))

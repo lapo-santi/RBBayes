@@ -6,7 +6,7 @@ test_that("PL latent-structure reference workloads stay bounded", {
     mixture_fit <- fit_btsbm(
       mixture_data,
       pl_mixture_model(),
-      mcmc_control(iter = 24, warmup = 12, seed = 22)
+      mcmc_control(iter = 24, burnin = 12, seed = 22)
     )
   })[["elapsed"]]
 
@@ -15,7 +15,7 @@ test_that("PL latent-structure reference workloads stay bounded", {
     lbm_fit <- fit_btsbm(
       lbm_data,
       pl_lbm_model(),
-      mcmc_control(iter = 20, warmup = 10, seed = 24)
+      mcmc_control(iter = 20, burnin = 10, seed = 24)
     )
   })[["elapsed"]]
 

@@ -2,7 +2,7 @@
 make_scale_fit <- function() {
   wins <- matrix(c(0, 2, 1, 1, 0, 2, 2, 1, 0), nrow = 3)
   data <- as_bt_data(wins, item_labels = c('A', 'B', 'C'))
-  fit <- fit_model(data, bt_model(), mcmc_control(iter = 4, warmup = 2, seed = 1))
+  fit <- fit_model(data, bt_model(), mcmc_control(iter = 4, burnin = 2, seed = 1))
   fit$draws$item_strength <- rbind(c(1, 1, 4), c(4, 2, 2))
   fit
 }
@@ -50,7 +50,7 @@ test_that('PL reporting weights unequal item blocks and retains older scales', {
   expect_equal(prod(normalise(c(1, 4), 'logmean0')), 1)
   data <- sushi_toy(n_rankings = 8, rank_length = 3, seed = 1)
   for (model in list(pl_model(), pl_sbm_model(), pl_lbm_model())) {
-    fit <- fit_model(data, model, mcmc_control(iter = 12, warmup = 6, seed = 2))
+    fit <- fit_model(data, model, mcmc_control(iter = 12, burnin = 6, seed = 2))
     if (!is.null(fit$draws$item_strength)) {
       expect_equal(unname(rowMeans(fit$draws$item_strength)), rep(1, 6))
     } else {

@@ -118,7 +118,7 @@ model <- bt_sbm_model(
 fit <- fit_model(
   pairwise,
   model,
-  mcmc_control(iter = 2000, warmup = 1000, seed = 1)
+  mcmc_control(iter = 2000, burnin = 1000, seed = 1)
 )
 
 pretty_table_K_distribution(fit, p_min = 0)
@@ -287,7 +287,7 @@ different chain lengths, seeds, or initial states.
 ```r
 mcmc_control(
   iter = 2000,
-  warmup = floor(iter / 2),
+  burnin = floor(iter / 2),
   seed = NULL,
   store = c("minimal", "augmented"),
   init_item_cluster = NULL,
@@ -303,7 +303,7 @@ mcmc_control(
 | Argument | Description |
 |---|---|
 | `iter` | Total number of MCMC iterations. |
-| `warmup` | Number of initial iterations discarded as warmup. |
+| `burnin` | Number of initial iterations discarded as burn-in. |
 | `seed` | Optional integer seed for reproducibility. |
 | `store` | Store the minimal state or also keep latent augmentations. |
 | `init_item_cluster` | Optional initial item partition. |
@@ -318,7 +318,7 @@ An object of class `btsbm_mcmc_control`.
 **Example**
 
 ```{r control-example, results='hide'}
-control <- mcmc_control(iter = 400, warmup = 200, seed = 124)
+control <- mcmc_control(iter = 400, burnin = 200, seed = 124)
 control
 ```
 
@@ -675,7 +675,7 @@ the same observations.
 simple_fit <- fit_model(
   pairwise,
   bt_model(shape_lambda = 2, rate_lambda = exp(digamma(2))),
-  mcmc_control(iter = 400, warmup = 200, seed = 125)
+  mcmc_control(iter = 400, burnin = 200, seed = 125)
 )
 
 if (requireNamespace("loo", quietly = TRUE)) {

@@ -127,7 +127,7 @@ test_that("pairwise plotting dispatches on class and reorders without changing c
     cell <- sorted$data$winner == i & sorted$data$loser == j
     expect_equal(sorted$data$wins[cell], data$wins[i, j])
   }
-  fit <- fit_model(data, bt_model(), mcmc_control(iter = 12, warmup = 6, seed = 1))
+  fit <- fit_model(data, bt_model(), mcmc_control(iter = 12, burnin = 6, seed = 1))
   expect_equal(plot(fit, format = "adjacency", reorder = TRUE)$data, sorted$data)
   expect_equal(plot(fit, format = "winrate")$data, winrate$data)
   sparse <- matrix(0, 4, 4)

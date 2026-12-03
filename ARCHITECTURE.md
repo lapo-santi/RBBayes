@@ -248,7 +248,7 @@ model <- bt_sbm_model(
 
 fit <- fit_btsbm(
   pairwise, model,
-  control = mcmc_control(iter = 2_000, warmup = 1_000, chains = 4)
+  control = mcmc_control(iter = 2_000, burnin = 1_000, chains = 4)
 )
 ```
 
@@ -436,7 +436,7 @@ model <- bt_sbm_model(
 )
 fit <- fit_btsbm(
   data, model,
-  control = mcmc_control(iter = 500, warmup = 250, seed = 1, store = "minimal")
+  control = mcmc_control(iter = 500, burnin = 250, seed = 1, store = "minimal")
 )
 
 summary(fit)
@@ -465,7 +465,7 @@ gibbs_bt_sbm <- function(w_ij, a = 4, prior = c("DP", "PY", "DM", "GN"),
       )
     ),
     control = mcmc_control(
-      iter = T_iter, warmup = T_burn, init_item_cluster = init_x,
+      iter = T_iter, burnin = T_burn, init_item_cluster = init_x,
       store = if (store_z) "augmented" else "minimal", progress = verbose
     )
   )
@@ -509,7 +509,7 @@ model <- pl_lbm_model(
 fit <- fit_btsbm(
   rankings, model,
   control = mcmc_control(
-    iter = 4_000, warmup = 1_000, seed = 42,
+    iter = 4_000, burnin = 1_000, seed = 42,
     partition_moves = partition_moves(
       ranking_split_merge = 1, item_split_merge = 1,
       pair_proposal = "informed", restricted_scans = 1
@@ -547,7 +547,7 @@ fit_PL <- function(rho, mode = c("item_clustering", "sample_clustering", "joint_
     )
   )
   fit_btsbm(as_pl_data(rho, n_items = n_items), model,
-             mcmc_control(iter = n_iter, warmup = burn, ...))
+             mcmc_control(iter = n_iter, burnin = burn, ...))
 }
 ```
 

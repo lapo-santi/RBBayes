@@ -419,7 +419,7 @@ pl_identifiability <- function(method = c("mean", "sum", "none", "logmean0")) {
 #' Set MCMC controls for an RBBayes fit
 #'
 #' @param iter Total MCMC iterations.
-#' @param warmup Number of warmup iterations.
+#' @param burnin Number of initial iterations to discard (burn-in).
 #' @param seed Optional integer seed.
 #' @param store Whether to store the minimal state or latent augmentations.
 #' @param init_item_cluster Optional initial item partition.
@@ -428,20 +428,28 @@ pl_identifiability <- function(method = c("mean", "sum", "none", "logmean0")) {
 #' @param verbose Whether to report progress.
 #' @param progress_every Progress frequency when `verbose` is `TRUE`.
 #' @param partition_moves Optional result of [partition_moves()].
+#' @param warmup Legacy alias for `burnin`. Supply only one of these arguments.
 #'
 #' @return An object of class `btsbm_mcmc_control`.
 #' @export
 #' @examples
-#' mcmc_control(iter = 100, warmup = 50, seed = 1)
-mcmc_control <- function(iter = 2000, warmup = floor(iter / 2), seed = NULL,
+#' mcmc_control(iter = 100, burnin = 50, seed = 1)
+mcmc_control <- function(iter = 2000, burnin = floor(iter / 2), seed = NULL,
                          store = c("minimal", "augmented"),
                          init_item_cluster = NULL, init_ranking_cluster = NULL,
                          verbose = FALSE,
-                         progress_every = 1000L, partition_moves = NULL) {
+                         progress_every = 1000L, partition_moves = NULL,
+                         warmup = NULL) {
+  if (!is.null(warmup)) {
+    if (!missing(burnin)) {
+      stop("Supply only one of `burnin` and `warmup`.", call. = FALSE)
+    }
+    burnin <- warmup
+  }
   store <- match.arg(store)
   if (length(iter) != 1L || iter < 2 || iter != floor(iter) ||
-      length(warmup) != 1L || warmup < 0 || warmup != floor(warmup) || warmup >= iter) {
-    stop("Require integer `iter >= 2` and `0 <= warmup < iter`.", call. = FALSE)
+      length(burnin) != 1L || burnin < 0 || burnin != floor(burnin) || burnin >= iter) {
+    stop("Require integer `iter >= 2` and `0 <= burnin < iter`.", call. = FALSE)
   }
   if (!is.null(seed) && (length(seed) != 1L || !is.finite(seed) || seed != floor(seed))) {
     stop("`seed` must be NULL or one integer.", call. = FALSE)
@@ -452,7 +460,7 @@ mcmc_control <- function(iter = 2000, warmup = floor(iter / 2), seed = NULL,
   }
   structure(
     list(
-      iter = as.integer(iter), warmup = as.integer(warmup), seed = seed,
+      iter = as.integer(iter), burnin = as.integer(burnin), seed = seed,
       store = store, init_item_cluster = init_item_cluster,
       init_ranking_cluster = init_ranking_cluster,
       verbose = isTRUE(verbose), progress_every = as.integer(progress_every),
@@ -460,6 +468,10 @@ mcmc_control <- function(iter = 2000, warmup = floor(iter / 2), seed = NULL,
     ),
     class = "btsbm_mcmc_control"
   )
+}
+
+.mcmc_burnin <- function(control) {
+  if (is.null(control$burnin)) control$warmup else control$burnin
 }
 
 #' Set partition-move controls

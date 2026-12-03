@@ -6,6 +6,11 @@
 #' PLuce exponential-race architecture; their high-performance C++ kernels are
 #' a later parity-tested optimisation.
 #'
+#' After sampling strengths, BT refreshes their total from a Gamma distribution
+#' with shape equal to the prior shape times the number of players, and with
+#' the prior rate. BT--SBM uses the number of occupied blocks in the current
+#' draw instead. The update preserves the shares of the total strength.
+#'
 #' BT--SBM reporting normalises the occupied block strengths to arithmetic
 #' mean one in each retained draw, then maps these strengths to players.
 #' Each occupied block contributes once, irrespective of its size. The fit
@@ -28,7 +33,7 @@
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' fit
 fit_model <- function(data, model, control = mcmc_control()) {
   if (!inherits(model, "btsbm_model")) {
@@ -80,7 +85,7 @@ fit_model <- function(data, model, control = mcmc_control()) {
       a = prior$shape,
       b = prior$rate,
       T_iter = control$iter,
-      T_burn = control$warmup,
+      T_burn = .mcmc_burnin(control),
       verbose = control$verbose
     )
     return(.new_fit(draws = list(
@@ -107,7 +112,7 @@ fit_model <- function(data, model, control = mcmc_control()) {
     K_DM = legacy$K_DM,
     gamma_GN = legacy$gamma_GN,
     T_iter = control$iter,
-    T_burn = control$warmup,
+    T_burn = .mcmc_burnin(control),
     init_x = control$init_item_cluster,
     store_z = identical(control$store, "augmented"),
     verbose = control$verbose
@@ -189,7 +194,7 @@ fit_model <- function(data, model, control = mcmc_control()) {
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' print(fit)
 print.btsbm_fit <- function(x, ...) {
   cat("<btsbm_fit>", .model_long_name(x$model), "\n")
@@ -202,7 +207,7 @@ print.btsbm_fit <- function(x, ...) {
 #'
 #' Collects the main features of a fit under self-explanatory names: the
 #' model, the data size, the priors, the MCMC run and the key posterior
-#' results. For models with item-specific strengths, the strength table uses
+#' results. For models with item-specific strengths, the strength table defaults to
 #' relative strengths (each strength divided by the arithmetic mean of all
 #' item strengths in a draw). For block models, it reports the posterior
 #' distribution of the number
@@ -213,14 +218,17 @@ print.btsbm_fit <- function(x, ...) {
 #' @param credible_mass Width of the reported credible intervals.
 #' @param ... Unused.
 #' @return An object of class `summary.btsbm_fit`, a named list.
+#' @param scale Use mean-normalised (`"relative"`) or stored (`"raw"`) strengths.
 #' @export
 #' @examples
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' summary(fit)
-summary.btsbm_fit <- function(object, credible_mass = 0.9, ...) {
+summary.btsbm_fit <- function(object, credible_mass = 0.9, ...,
+                              scale = c("relative", "raw")) {
+  scale <- match.arg(scale)
   fit <- object
   model <- fit$model
   data <- fit$data
@@ -240,7 +248,7 @@ summary.btsbm_fit <- function(object, credible_mass = 0.9, ...) {
     item_partition_prior = .prior_description(model$item_clustering),
     ranking_partition_prior = .prior_description(model$ranking_clustering),
     mcmc_iterations = fit$control$iter,
-    mcmc_warmup = fit$control$warmup,
+    mcmc_burnin = .mcmc_burnin(fit$control),
     retained_draws = .fit_n_draws(fit),
     run_time_seconds = unname(fit$elapsed)
   )
@@ -264,7 +272,11 @@ summary.btsbm_fit <- function(object, credible_mass = 0.9, ...) {
       stringsAsFactors = FALSE
     )
   } else if (!is.null(fit$draws$item_strength)) {
-    out$relative_strengths <- strength_summary(fit, credible_mass = credible_mass)
+    if (scale == "relative") {
+      out$relative_strengths <- strength_summary(fit, credible_mass = credible_mass)
+    } else {
+      out$strengths <- strength_summary(fit, credible_mass = credible_mass, scale = "raw")
+    }
   }
   if (!is.null(fit$draws$n_ranking_clusters)) {
     tab <- table(fit$draws$n_ranking_clusters)
@@ -289,8 +301,9 @@ print.summary.btsbm_fit <- function(x, ...) {
   cat("Priors:  ", x$strength_prior, "\n", sep = "")
   if (!is.null(x$item_partition_prior)) cat("         item partition x ~ ", x$item_partition_prior, "\n", sep = "")
   if (!is.null(x$ranking_partition_prior)) cat("         ranking partition ~ ", x$ranking_partition_prior, "\n", sep = "")
-  cat(sprintf("MCMC:    %d iterations, %d warm-up, %d retained draws (%.1f s)\n",
-              x$mcmc_iterations, x$mcmc_warmup, x$retained_draws, x$run_time_seconds))
+  burnin <- if (is.null(x$mcmc_burnin)) x$mcmc_warmup else x$mcmc_burnin
+  cat(sprintf("MCMC:    %d iterations, %d burn-in, %d retained draws (%.1f s)\n",
+              x$mcmc_iterations, burnin, x$retained_draws, x$run_time_seconds))
   if (!is.null(x$posterior_K)) {
     cat("\nPosterior number of blocks, Pr(K = k | y):\n")
     pk <- stats::setNames(round(x$posterior_K$probability, 3), x$posterior_K$K)
@@ -301,10 +314,14 @@ print.summary.btsbm_fit <- function(x, ...) {
                   x$blocks$members[r]))
     }
   }
-  if (!is.null(x$relative_strengths)) {
-    cat(sprintf("\nRelative strengths (arithmetic mean = 1), %g%% credible intervals:\n",
-                100 * x$credible_mass))
-    tab <- x$relative_strengths
+  tab <- x$relative_strengths
+  label <- "Relative strengths (arithmetic mean = 1)"
+  if (!is.null(x$strengths)) {
+    tab <- x$strengths
+    label <- "Strengths on the stored scale"
+  }
+  if (!is.null(tab)) {
+    cat(sprintf("\n%s, %g%% credible intervals:\n", label, 100 * x$credible_mass))
     show <- utils::head(tab, 10L)
     show[, -1] <- round(show[, -1], 3)
     print(show, row.names = FALSE)
@@ -347,7 +364,7 @@ print.summary.btsbm_fit <- function(x, ...) {
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' log_lik(fit)
 log_lik <- function(object, ...) {
   UseMethod("log_lik")
@@ -393,7 +410,7 @@ log_lik.btsbm_fit <- function(object, ...) {
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' posterior_similarity(fit)
 posterior_similarity <- function(fit, target = c("item", "ranking")) {
   if (!inherits(fit, "btsbm_fit")) stop("`fit` must be a `btsbm_fit` object.", call. = FALSE)
@@ -435,7 +452,7 @@ posterior_similarity <- function(fit, target = c("item", "ranking")) {
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' posterior_strength(fit)
 posterior_strength <- function(fit, summary = c("draws", "mean"),
                                scale = c("relative", "share", "raw")) {
@@ -507,7 +524,7 @@ posterior_strength <- function(fit, summary = c("draws", "mean"),
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' strength_summary(fit)
 strength_summary <- function(fit, credible_mass = 0.9, scale = c("relative", "share", "raw")) {
   if (!inherits(fit, "btsbm_fit")) {
@@ -545,7 +562,7 @@ strength_summary <- function(fit, credible_mass = 0.9, scale = c("relative", "sh
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' implied_ability(fit)
 implied_ability <- function(fit, summary = c("draws", "mean")) {
   posterior_strength(fit, summary = summary)
@@ -561,7 +578,7 @@ implied_ability <- function(fit, summary = c("draws", "mean")) {
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' if (requireNamespace("loo", quietly = TRUE)) loo_btsbm(fit)
 loo_btsbm <- function(fit, ...) {
   if (!requireNamespace("loo", quietly = TRUE)) {
@@ -620,7 +637,7 @@ loo_btsbm <- function(fit, ...) {
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' mcmc_diagnostics(fit)
 mcmc_diagnostics <- function(fit) {
   if (!inherits(fit, "btsbm_fit")) {
@@ -661,7 +678,7 @@ mcmc_diagnostics <- function(fit) {
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_btsbm(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' fit
 fit_btsbm <- function(data, model, control = mcmc_control()) {
   fit <- fit_model(data, model, control)

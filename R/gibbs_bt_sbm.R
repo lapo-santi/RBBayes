@@ -166,10 +166,10 @@ gibbs_bt_sbm <- function(
         logp[seq_len(H)] <- lprior + llh
       }
 
-      # "new" cluster option (anchored integral)
+      # Integrate the new block strength under its Gamma prior.
       if (new_weight > 0) {
         logp[H + 1L] <- .safe_log(new_weight) +
-          .new_cluster_integral_log_anchored(wi, Zi, a_curr, b_eff)
+          .new_cluster_integral_log(wi, Zi, a_curr, b_eff)
       }
 
       choice <- .sample_from_logweights(logp)
@@ -216,11 +216,10 @@ gibbs_bt_sbm <- function(
     }
     lambda_curr[csize == 0L] <- NA_real_
 
-    ## Numerically stable global rescaling so that E(log lambda) ~ 0
-    if (length(occ) > 0L) {
-      g_mean <- exp(mean(log(lambda_curr[occ])))
-      lambda_curr[occ] <- lambda_curr[occ] / g_mean
-    }
+    ## Refresh the total strength over occupied blocks, conditional on the partition.
+    old_total <- sum(lambda_curr[occ])
+    new_total <- stats::rgamma(1L, shape = length(occ) * a_curr, rate = b_eff)
+    lambda_curr[occ] <- lambda_curr[occ] / old_total * new_total
 
     ## 4) Store
     if (iter > T_burn) {
@@ -229,7 +228,8 @@ gibbs_bt_sbm <- function(
       lambda_list[[save_i]]    <- lambda_curr
       K_trace[save_i]          <- length(occ)
       L_cap_trace[save_i]      <- L_cap
-      if (store_z) z_store[save_i, , ] <- Z_curr
+      # Gamma augmentation rates scale with the strengths.
+      if (store_z) z_store[save_i, , ] <- Z_curr * (old_total / new_total)
     }
 
     if (verbose && iter %% 1000L == 0L) {

@@ -40,7 +40,7 @@ test_that("PL constructors use descriptive strength and clustering names", {
   strength <- latent_strength(shape = 2, rate = 3)
   model <- pl_sbm_model(latent_strength = strength, item_clustering = prior)
   control <- mcmc_control(
-    iter = 50, warmup = 20, seed = 8,
+    iter = 50, burnin = 20, seed = 8,
     partition_moves = partition_moves(split_merge = 1, pair_proposal = "informed")
   )
 
@@ -57,7 +57,24 @@ test_that("PL constructors use descriptive strength and clustering names", {
   expect_error(gnedin_prior(gnedin_hyper = 1), "gnedin_hyper")
   expect_identical(gnedin_prior(gnedin_hyperparameter = 0.6), prior)
   expect_identical(pl_sbm_model(shape_lambda = 2, rate_lambda = 3, item_clustering = prior), model)
-  expect_error(mcmc_control(iter = 10, warmup = 10), "warmup")
+  expect_error(mcmc_control(iter = 10, burnin = 10), "burnin")
+})
+
+test_that("burnin is canonical and earlier warmup controls still fit", {
+  control <- mcmc_control(iter = 10, burnin = 3, seed = 21)
+  expect_identical(control, mcmc_control(iter = 10, warmup = 3, seed = 21))
+  expect_error(mcmc_control(burnin = 3, warmup = 4), "Supply only one")
+
+  legacy <- control
+  legacy$warmup <- legacy$burnin
+  legacy$burnin <- NULL
+  data <- as_bt_data(matrix(c(0, 1, 2, 0), 2))
+  fit <- fit_model(data, bt_model(), legacy)
+  expect_equal(summary(fit)$mcmc_burnin, 3L)
+  expect_equal(nrow(as.matrix(fit)), 7L)
+  if (requireNamespace("coda", quietly = TRUE)) {
+    expect_equal(stats::start(coda::as.mcmc(fit)), 4)
+  }
 })
 
 test_that("all clustering-prior choices have intuitive parameter names", {

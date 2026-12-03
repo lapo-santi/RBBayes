@@ -25,7 +25,7 @@
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' plot_strength_summary(fit)
 plot_strength_summary <- function(fit, credible_mass = 0.9) {
   .require_ggplot2()
@@ -79,7 +79,7 @@ plot_strength_summary <- function(fit, credible_mass = 0.9) {
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' plot_posterior_similarity(fit)
 plot_posterior_similarity <- function(fit, target = c("item", "ranking"),
                                       order_rows = TRUE, show_blocks = TRUE,
@@ -181,7 +181,7 @@ plot_posterior_similarity <- function(fit, target = c("item", "ranking"),
 #' data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 #' # A short run illustrates the interface; use longer runs for inference.
 #' fit <- fit_model(data, bt_sbm_model(),
-#'                  mcmc_control(iter = 60, warmup = 30, seed = 1))
+#'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' plot_mcmc_traces(fit)
 plot_mcmc_traces <- function(fit, quantities = NULL) {
   .require_ggplot2()

@@ -45,19 +45,12 @@
   loga1
 }
 
-#' Gamma-Poisson integrated log-likelihood (new block)
+#' Integrated new-block likelihood under the Gamma prior
 #' @keywords internal
 #' @noRd
 .new_cluster_integral_log <- function(wi, Zi, a_now, b_now) {
   (a_now * log(b_now)) + lgamma(a_now + wi) - lgamma(a_now) -
     (a_now + wi) * log(b_now + Zi)
-}
-
-#' Anchored version of the integrated log-score (drop a-only constant)
-#' @keywords internal
-#' @noRd
-.new_cluster_integral_log_anchored <- function(wi, Zi, a_now, b_now) {
-  lgamma(a_now + wi) - (a_now + wi) * log(b_now + Zi)
 }
 
 #' Sample index from log-weights
@@ -276,6 +269,10 @@ gibbs_bt_simple <- function(
       rate  <- b + sum(Z[i, ])
       lambda[i] <- stats::rgamma(1, shape, rate)
     }
+
+    # Refresh the total strength while preserving the strength shares.
+    total_strength <- stats::rgamma(1L, shape = n * a, rate = b)
+    lambda <- lambda / sum(lambda) * total_strength
 
     if (iter > T_burn) {
       keep_idx <- keep_idx + 1L

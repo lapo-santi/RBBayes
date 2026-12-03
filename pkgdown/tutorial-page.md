@@ -10,8 +10,8 @@ the examples in order alongside the presentation.
 </div>
 
 The ZIP contains an RStudio Project, the editable tutorial, a plain R script
-and a setup script. No real data need downloading: the package supplies the
-datasets used in the practicals.
+and a setup script. The practicals use ATP matches from RBBayes and observed sushi rankings from
+BayesMallows. The setup script installs both packages.
 
 | File | Use it for |
 |:--|:--|

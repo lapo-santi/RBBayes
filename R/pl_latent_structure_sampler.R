@@ -177,7 +177,8 @@
   ranking_prior <- model$ranking_clustering
   n_rankings <- nrow(rankings)
   n_items <- data$n_items
-  n_saved <- control$iter - control$warmup
+  burnin <- .mcmc_burnin(control)
+  n_saved <- control$iter - burnin
   ranking_wins <- .pl_win_matrix(rankings, n_items)
   ranking_cluster <- .initial_latent_partition(
     n_rankings, ranking_prior, control$init_ranking_cluster, "init_ranking_cluster"
@@ -210,7 +211,7 @@
       ranking_cluster, ranking_wins, augmented$exposure, prior$shape, prior$rate
     )
 
-    if (iteration > control$warmup) {
+    if (iteration > burnin) {
       saved_index <- saved_index + 1L
       ranking_cluster_draws[saved_index, ] <- ranking_cluster
       cluster_count_trace[saved_index] <- nrow(latent_strength)
@@ -319,7 +320,8 @@
   prior <- model$latent_strength
   n_rankings <- nrow(rankings)
   n_items <- data$n_items
-  n_saved <- control$iter - control$warmup
+  burnin <- .mcmc_burnin(control)
+  n_saved <- control$iter - burnin
   ranking_wins <- .pl_win_matrix(rankings, n_items)
   ranking_cluster <- .initial_latent_partition(
     n_rankings, model$ranking_clustering, control$init_ranking_cluster,
@@ -372,7 +374,7 @@
       prior$shape, prior$rate
     )
 
-    if (iteration > control$warmup) {
+    if (iteration > burnin) {
       saved_index <- saved_index + 1L
       ranking_cluster_draws[saved_index, ] <- ranking_cluster
       item_cluster_draws[saved_index, ] <- item_cluster

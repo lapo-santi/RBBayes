@@ -8,7 +8,7 @@ test_that("common fitting interface wraps the simple BT sampler", {
   fit <- fit_btsbm(
     data,
     bt_model(gamma_ability(shape = 1, rate = 1)),
-    mcmc_control(iter = 30, warmup = 10, seed = 12)
+    mcmc_control(iter = 30, burnin = 10, seed = 12)
   )
 
   expect_s3_class(fit, "btsbm_fit")
@@ -30,7 +30,7 @@ test_that("common fitting interface respects the BT--SBM Gamma rate and capacity
       ability_prior = gamma_ability(shape = 2, rate = 3),
       item_prior = partition_prior("gnedin", gamma = 0.5)
     ),
-    mcmc_control(iter = 24, warmup = 12, seed = 13)
+    mcmc_control(iter = 24, burnin = 12, seed = 13)
   )
 
   expect_s3_class(fit, "btsbm_fit")

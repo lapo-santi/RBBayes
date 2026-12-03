@@ -83,7 +83,7 @@ strict upper limit is scientifically justified.
 ## 3. Fit the model
 
 An MCMC fit produces many plausible values rather than one single answer.
-warmup draws are discarded; the remaining draws represent posterior
+burn-in draws are discarded; the remaining draws represent posterior
 uncertainty. The short chain below is suitable for a tutorial. Use longer,
 multiple chains in a real study.
 
@@ -91,7 +91,7 @@ multiple chains in a real study.
 fit <- fit_model(
   tennis,
   model,
-  mcmc_control(iter = 400, warmup = 200, seed = 2)
+  mcmc_control(iter = 400, burnin = 200, seed = 2)
 )
 fit
 ```

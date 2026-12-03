@@ -6,20 +6,21 @@
 \usage{
 mcmc_control(
   iter = 2000,
-  warmup = floor(iter/2),
+  burnin = floor(iter/2),
   seed = NULL,
   store = c("minimal", "augmented"),
   init_item_cluster = NULL,
   init_ranking_cluster = NULL,
   verbose = FALSE,
   progress_every = 1000L,
-  partition_moves = NULL
+  partition_moves = NULL,
+  warmup = NULL
 )
 }
 \arguments{
 \item{iter}{Total MCMC iterations.}
 
-\item{warmup}{Number of warmup iterations.}
+\item{burnin}{Number of initial iterations to discard (burn-in).}
 
 \item{seed}{Optional integer seed.}
 
@@ -35,6 +36,8 @@ and PL--LBM models.}
 \item{progress_every}{Progress frequency when \code{verbose} is \code{TRUE}.}
 
 \item{partition_moves}{Optional result of \code{\link[=partition_moves]{partition_moves()}}.}
+
+\item{warmup}{Legacy alias for \code{burnin}. Supply only one of these arguments.}
 }
 \value{
 An object of class \code{btsbm_mcmc_control}.
@@ -43,5 +46,5 @@ An object of class \code{btsbm_mcmc_control}.
 Set MCMC controls for an RBBayes fit
 }
 \examples{
-mcmc_control(iter = 100, warmup = 50, seed = 1)
+mcmc_control(iter = 100, burnin = 50, seed = 1)
 }

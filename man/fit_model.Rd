@@ -25,6 +25,11 @@ PLuce exponential-race architecture; their high-performance C++ kernels are
 a later parity-tested optimisation.
 }
 \details{
+After sampling strengths, BT refreshes their total from a Gamma distribution
+with shape equal to the prior shape times the number of players, and with
+the prior rate. BT--SBM uses the number of occupied blocks in the current
+draw instead. The update preserves the shares of the total strength.
+
 BT--SBM reporting normalises the occupied block strengths to arithmetic
 mean one in each retained draw, then maps these strengths to players.
 Each occupied block contributes once, irrespective of its size. The fit
@@ -36,7 +41,7 @@ are \code{NA} in \code{draws$block_strength} and excluded from its arithmetic me
 data <- as_bt_data(matrix(c(0, 3, 2, 0), 2, 2))
 # A short run illustrates the interface; use longer runs for inference.
 fit <- fit_model(data, bt_sbm_model(),
-                 mcmc_control(iter = 60, warmup = 30, seed = 1))
+                 mcmc_control(iter = 60, burnin = 30, seed = 1))
 fit
 }
 \references{

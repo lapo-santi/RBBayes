@@ -28,8 +28,8 @@
 #' @return A numeric matrix with saved draws in rows and quantities in columns.
 #' @examples
 #' data <- tennis_toy()
-#' fit1 <- fit_model(data, bt_model(), mcmc_control(iter = 60, warmup = 30, seed = 1))
-#' fit2 <- fit_model(data, bt_model(), mcmc_control(iter = 60, warmup = 30, seed = 2))
+#' fit1 <- fit_model(data, bt_model(), mcmc_control(iter = 60, burnin = 30, seed = 1))
+#' fit2 <- fit_model(data, bt_model(), mcmc_control(iter = 60, burnin = 30, seed = 2))
 #' as.matrix(fit1)
 #' as.array(fit1)
 #' as_draws_array(list(fit1, fit2))
@@ -100,7 +100,7 @@ as.array.btsbm_fit <- function(x, ..., normalise = TRUE, pars = NULL) {
 #' @param pars Optional parameter names, as in as.matrix.btsbm_fit().
 #' @return as_draws_array returns an iteration by chain by parameter array.
 #'   as_mcmc_chains returns a coda mcmc.list, retaining original iteration
-#'   numbering. Its chains must also have equal warm-up lengths.
+#'   numbering. Its chains must also have equal burn-in lengths.
 #' @rdname mcmc_interoperability
 #' @export
 as_draws_array <- function(x, normalise = TRUE, pars = NULL) {
@@ -133,7 +133,7 @@ as_draws_array <- function(x, normalise = TRUE, pars = NULL) {
 }
 
 #' Convert a preference fit for coda diagnostics
-#' @return A coda mcmc object. Its first iteration is warmup + 1 and thin is 1.
+#' @return A coda mcmc object. Its first iteration is burnin + 1 and thin is 1.
 #' @rdname mcmc_interoperability
 #' @exportS3Method coda::as.mcmc
 as.mcmc.btsbm_fit <- function(x, ..., normalise = TRUE, pars = NULL) {
@@ -141,7 +141,7 @@ as.mcmc.btsbm_fit <- function(x, ..., normalise = TRUE, pars = NULL) {
     stop("Install 'coda' to convert a fit to an mcmc object.", call. = FALSE)
   }
   coda::mcmc(as.matrix(x, normalise = normalise, pars = pars),
-             start = x$control$warmup + 1L, thin = 1L)
+             start = .mcmc_burnin(x$control) + 1L, thin = 1L)
 }
 
 #' @rdname mcmc_interoperability
@@ -159,9 +159,9 @@ as_mcmc_chains <- function(x, normalise = TRUE, pars = NULL) {
   fits <- .compatible_mcmc_fits(x)
   # Validate length and parameter compatibility before constructing mcmc.list.
   as_draws_array(fits, normalise = normalise, pars = pars)
-  warmup <- vapply(fits, function(fit) fit$control$warmup, numeric(1))
-  if (length(unique(warmup)) != 1L) {
-    stop("coda chains must have equal warm-up lengths to preserve iteration numbering.", call. = FALSE)
+  burnin <- vapply(fits, function(fit) .mcmc_burnin(fit$control), numeric(1))
+  if (length(unique(burnin)) != 1L) {
+    stop("coda chains must have equal burn-in lengths to preserve iteration numbering.", call. = FALSE)
   }
   chains <- lapply(fits, as.mcmc.btsbm_fit, normalise = normalise, pars = pars)
   do.call(coda::mcmc.list, chains)

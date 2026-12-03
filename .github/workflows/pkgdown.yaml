@@ -33,7 +33,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown, any::rmarkdown, any::knitr, any::coda, any::bayesplot, any::salso, local::.
+          extra-packages: any::pkgdown, any::rmarkdown, any::knitr, any::coda, any::bayesplot, any::salso, any::BayesMallows, local::.
           needs: website
 
       - name: Prepare tutorial page and student downloads
