@@ -20,7 +20,7 @@ the observed opponents.
 posterior_strength(
   fit,
   summary = c("draws", "mean"),
-  scale = c("relative", "share", "raw")
+  scale = c("relative", "share", "raw", "geometric")
 )
 ```
 
@@ -37,8 +37,9 @@ posterior_strength(
 - scale:
 
   `"relative"` (default, arithmetic mean one), `"share"` (item shares
-  summing to one), or `"raw"` (the strengths as stored by the sampler).
-  For BT–SBM, `"relative"` uses the occupied-block mean.
+  summing to one), `"raw"` (stored strengths), or `"geometric"`
+  (geometric mean one). For BT–SBM, `"relative"` and `"geometric"`
+  centre over occupied blocks before mapping to players.
 
 ## Value
 

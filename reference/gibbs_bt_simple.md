@@ -36,8 +36,9 @@ gibbs_bt_simple(
 
 ## Value
 
-A list with `lambda_samples` (matrix of size \\S \times n\\,
-\\S=T\_{\text{iter}}-T\_{\text{burn}}\\).
+A list with `lambda_samples` and `lambda_normalised_samples`. Both are
+\\S \times n\\ matrices, where \\S=T\_{\text{iter}}-T\_{\text{burn}}\\.
+The normalised draws have geometric mean one across players.
 
 ## Examples
 

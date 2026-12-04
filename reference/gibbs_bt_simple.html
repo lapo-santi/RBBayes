@@ -85,7 +85,9 @@
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with <code>lambda_samples</code> (matrix of size \(S \times n\), \(S=T_{\text{iter}}-T_{\text{burn}}\)).</p>
+    <p>A list with <code>lambda_samples</code> and <code>lambda_normalised_samples</code>.
+Both are \(S \times n\) matrices, where \(S=T_{\text{iter}}-T_{\text{burn}}\).
+The normalised draws have geometric mean one across players.</p>
     </div>
 
     <div class="section level2">

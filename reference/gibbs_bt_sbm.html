@@ -134,6 +134,8 @@ For <code>prior="PY"</code> use both <code>alpha_PY</code> and <code>sigma_PY in
     <p>A <code>list</code> with:</p><ul><li><p><code>x_samples</code>: integer matrix \(S \times n\) of raw labels (\(S = T_{\mathrm{iter}}-T_{\mathrm{burn}}\)).</p></li>
 <li><p><code>lambda_samples</code>: list of length \(S\); each element is a numeric vector
 of length \(L_{\mathrm{cap}}\) for that draw, with <code>NA</code> at empty labels.</p></li>
+<li><p><code>lambda_normalised_samples</code>: draws in the same format, with
+geometric mean one across occupied blocks in each draw.</p></li>
 <li><p><code>K_per_iter</code>: integer vector length \(S\) (occupied cluster count per saved draw).</p></li>
 <li><p><code>L_cap_per_iter</code>: integer vector length \(S\) (label capacity trace).</p></li>
 <li><p><code>z_samples</code>: if <code>store_z=TRUE</code>, a numeric array \(S \times n \times n\); otherwise <code>NULL</code>.</p></li>

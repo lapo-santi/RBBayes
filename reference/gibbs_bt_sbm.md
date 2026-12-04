@@ -86,6 +86,9 @@ A `list` with:
   vector of length \\L\_{\mathrm{cap}}\\ for that draw, with `NA` at
   empty labels.
 
+- `lambda_normalised_samples`: draws in the same format, with geometric
+  mean one across occupied blocks in each draw.
+
 - `K_per_iter`: integer vector length \\S\\ (occupied cluster count per
   saved draw).
 
