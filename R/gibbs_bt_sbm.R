@@ -219,11 +219,8 @@ gibbs_bt_sbm <- function(
     }
     lambda_curr[csize == 0L] <- NA_real_
 
-    ## Refresh the total strength T over occupied blocks. Equivalently,
-    ## multiply the geometric-mean-one block strengths by T / sum(lambda_tilde).
-    old_total <- sum(lambda_curr[occ])
-    new_total <- stats::rgamma(1L, shape = length(occ) * a_curr, rate = b_eff)
-    lambda_curr[occ] <- lambda_curr[occ] / old_total * new_total
+    refreshed <- .refresh_strength_total(lambda_curr[occ], shape = a_curr, rate = b_eff)
+    lambda_curr[occ] <- refreshed$strength
 
     ## 4) Store
     if (iter > T_burn) {
@@ -233,12 +230,12 @@ gibbs_bt_sbm <- function(
       # for geometric-mean-one block draws. Both give the same win probabilities.
       lambda_list[[save_i]]    <- lambda_curr
       lambda_normalised <- rep(NA_real_, length(lambda_curr))
-      lambda_normalised[occ] <- .geometric_mean_one(lambda_curr[occ])
+      lambda_normalised[occ] <- refreshed$normalised_strength
       lambda_normalised_list[[save_i]] <- lambda_normalised
       K_trace[save_i]          <- length(occ)
       L_cap_trace[save_i]      <- L_cap
       # Gamma augmentation rates scale with the strengths.
-      if (store_z) z_store[save_i, , ] <- Z_curr * (old_total / new_total)
+      if (store_z) z_store[save_i, , ] <- Z_curr * refreshed$waiting_time_multiplier
     }
 
     if (verbose && iter %% 1000L == 0L) {

@@ -89,10 +89,8 @@
     augmented <- .pl_draw_augmentation(rankings, strength)
     strength <- stats::rgamma(n, shape = prior$shape + wins, rate = prior$rate + augmented$exposure)
 
-    # The ranking likelihood depends only on the shares. Refresh their common scale.
-    old_total <- sum(strength)
-    new_total <- stats::rgamma(1L, shape = n * prior$shape, rate = prior$rate)
-    strength <- strength / old_total * new_total
+    refreshed <- .refresh_strength_total(strength, shape = prior$shape, rate = prior$rate)
+    strength <- refreshed$strength
 
     if (iter > burnin) {
       save_i <- save_i + 1L
@@ -102,7 +100,7 @@
       item_strength_draws[save_i, ] <- .normalise_strength(strength, model$identifiability$method)
       log_likelihood_trace[save_i] <- sum(.pl_log_lik_one(rankings, strength))
       # Waiting times scale inversely with the rates of their exponential draws.
-      if (!is.null(z_store)) z_store[save_i, , ] <- augmented$Z * (old_total / new_total)
+      if (!is.null(z_store)) z_store[save_i, , ] <- augmented$Z * refreshed$waiting_time_multiplier
     }
     if (control$verbose && iter %% control$progress_every == 0L) {
       cat("PL | iter", iter, "\n")

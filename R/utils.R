@@ -214,6 +214,26 @@ expected_cl_py <- function(n, sigma, theta, K_DM) {
   exp(log_values - mean(log_values))
 }
 
+# Refresh the total on the Gamma scale using geometric-mean-one strengths.
+.refresh_strength_total <- function(strength, shape, rate) {
+  normalised_strength <- .geometric_mean_one(strength)
+  old_total <- sum(strength)
+  new_total <- stats::rgamma(1L, shape = length(strength) * shape, rate = rate)
+  normalised_total <- sum(normalised_strength)
+  # A Gamma draw can round to zero, and geometric ratios can overflow.
+  # The equivalent shares remain usable in those cases.
+  shares <- if (is.finite(normalised_total)) {
+    normalised_strength / normalised_total
+  } else {
+    strength / old_total
+  }
+  list(
+    strength = shares * new_total,
+    normalised_strength = normalised_strength,
+    waiting_time_multiplier = old_total / new_total
+  )
+}
+
 #' Simple Bradley–Terry Gibbs sampler (no clustering)
 #'
 #' @param w_ij integer/numeric \eqn{n \times n} wins from i over j (diag = 0, nonnegative).
@@ -278,17 +298,15 @@ gibbs_bt_simple <- function(
       lambda[i] <- stats::rgamma(1, shape, rate)
     }
 
-    # Refresh the total strength T while preserving the shares. Equivalently,
-    # multiply the geometric-mean-one strengths by T / sum(lambda_tilde).
-    total_strength <- stats::rgamma(1L, shape = n * a, rate = b)
-    lambda <- lambda / sum(lambda) * total_strength
+    refreshed <- .refresh_strength_total(lambda, shape = a, rate = b)
+    lambda <- refreshed$strength
 
     if (iter > T_burn) {
       keep_idx <- keep_idx + 1L
       # Read lambda_samples for refreshed draws or lambda_normalised_samples
       # for geometric-mean-one draws. Both give the same win probabilities.
       lambda_store[keep_idx, ] <- lambda
-      lambda_normalised_store[keep_idx, ] <- .geometric_mean_one(lambda)
+      lambda_normalised_store[keep_idx, ] <- refreshed$normalised_strength
     }
 
     if (verbose && iter %% 1000L == 0L)
