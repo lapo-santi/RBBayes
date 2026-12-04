@@ -35,10 +35,10 @@ An object of class `btsbm_fit`.
 
 ## Details
 
-After sampling strengths, BT refreshes their total from a Gamma
-distribution with shape equal to the prior shape times the number of
-players, and with the prior rate. BT–SBM uses the number of occupied
-blocks in the current draw instead. The update preserves the shares of
+After sampling strengths, simple BT and simple PL refresh their total
+from a Gamma distribution with shape equal to the prior shape times the
+number of items and with the prior rate. BT–SBM uses the number of
+occupied blocks in the current draw. The update preserves the shares of
 the total strength.
 
 BT–SBM reporting normalises the occupied block strengths to arithmetic
