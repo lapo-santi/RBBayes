@@ -23,7 +23,9 @@ gibbs_bt_simple(
 \item{verbose}{logical; print progress every 1000 iterations.}
 }
 \value{
-A list with \code{lambda_samples} (matrix of size \eqn{S \times n}, \eqn{S=T_{\text{iter}}-T_{\text{burn}}}).
+A list with \code{lambda_samples} and \code{lambda_normalised_samples}.
+Both are \eqn{S \times n} matrices, where \eqn{S=T_{\text{iter}}-T_{\text{burn}}}.
+The normalised draws have geometric mean one across players.
 }
 \description{
 Simple Bradley–Terry Gibbs sampler (no clustering)

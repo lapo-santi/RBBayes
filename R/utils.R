@@ -209,6 +209,11 @@ expected_cl_py <- function(n, sigma, theta, K_DM) {
 
 # ---------- Simple BT sampler (no clustering) ----------
 
+.geometric_mean_one <- function(values) {
+  log_values <- log(values)
+  exp(log_values - mean(log_values))
+}
+
 #' Simple Bradley–Terry Gibbs sampler (no clustering)
 #'
 #' @param w_ij integer/numeric \eqn{n \times n} wins from i over j (diag = 0, nonnegative).
@@ -216,7 +221,9 @@ expected_cl_py <- function(n, sigma, theta, K_DM) {
 #' @param T_iter,T_burn integers; total iterations and burn-in. Require \code{T_burn < T_iter}.
 #' @param verbose logical; print progress every 1000 iterations.
 #'
-#' @return A list with \code{lambda_samples} (matrix of size \eqn{S \times n}, \eqn{S=T_{\text{iter}}-T_{\text{burn}}}).
+#' @return A list with \code{lambda_samples} and \code{lambda_normalised_samples}.
+#' Both are \eqn{S \times n} matrices, where \eqn{S=T_{\text{iter}}-T_{\text{burn}}}.
+#' The normalised draws have geometric mean one across players.
 #' @examples
 #' set.seed(1)
 #' n <- 6L
@@ -247,6 +254,7 @@ gibbs_bt_simple <- function(
 
   S <- T_iter - T_burn
   lambda_store <- matrix(NA_real_, S, n)
+  lambda_normalised_store <- matrix(NA_real_, S, n)
   keep_idx <- 0L
 
   for (iter in seq_len(T_iter)) {
@@ -277,13 +285,15 @@ gibbs_bt_simple <- function(
     if (iter > T_burn) {
       keep_idx <- keep_idx + 1L
       lambda_store[keep_idx, ] <- lambda
+      lambda_normalised_store[keep_idx, ] <- .geometric_mean_one(lambda)
     }
 
     if (verbose && iter %% 1000L == 0L)
       cat("simple BT | iter", iter, "\n")
   }
 
-  invisible(list(lambda_samples = lambda_store))
+  invisible(list(lambda_samples = lambda_store,
+                 lambda_normalised_samples = lambda_normalised_store))
 }
 
 # ---------- LOO builders & model comparison ----------

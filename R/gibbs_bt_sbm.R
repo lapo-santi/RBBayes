@@ -31,6 +31,8 @@
 #'   \item \code{x_samples}: integer matrix \eqn{S \times n} of raw labels (\eqn{S = T_{\mathrm{iter}}-T_{\mathrm{burn}}}).
 #'   \item \code{lambda_samples}: list of length \eqn{S}; each element is a numeric vector
 #'         of length \eqn{L_{\mathrm{cap}}} for that draw, with \code{NA} at empty labels.
+#'   \item \code{lambda_normalised_samples}: draws in the same format, with
+#'         geometric mean one across occupied blocks in each draw.
 #'   \item \code{K_per_iter}: integer vector length \eqn{S} (occupied cluster count per saved draw).
 #'   \item \code{L_cap_per_iter}: integer vector length \eqn{S} (label capacity trace).
 #'   \item \code{z_samples}: if \code{store_z=TRUE}, a numeric array \eqn{S \times n \times n}; otherwise \code{NULL}.
@@ -127,6 +129,7 @@ gibbs_bt_sbm <- function(
   ## storage
   x_samples    <- matrix(NA_integer_, S, n)
   lambda_list  <- vector("list", S)   # ragged storage for lambdas
+  lambda_normalised_list <- vector("list", S)
   L_cap_trace  <- integer(S)
   K_trace      <- integer(S)
 
@@ -226,6 +229,9 @@ gibbs_bt_sbm <- function(
       save_i <- save_i + 1L
       x_samples[save_i, ]      <- x_curr
       lambda_list[[save_i]]    <- lambda_curr
+      lambda_normalised <- rep(NA_real_, length(lambda_curr))
+      lambda_normalised[occ] <- .geometric_mean_one(lambda_curr[occ])
+      lambda_normalised_list[[save_i]] <- lambda_normalised
       K_trace[save_i]          <- length(occ)
       L_cap_trace[save_i]      <- L_cap
       # Gamma augmentation rates scale with the strengths.
@@ -240,6 +246,7 @@ gibbs_bt_sbm <- function(
   list(
     x_samples        = x_samples,
     lambda_samples   = lambda_list,      # ragged storage
+    lambda_normalised_samples = lambda_normalised_list,
     K_per_iter       = K_trace,
     L_cap_per_iter   = L_cap_trace,
     z_samples        = if (store_z) z_store else NULL

@@ -98,3 +98,32 @@ test_that('BT-SBM reporting preserves the raw chain and random-number state', {
     expect_identical(.Random.seed, after_fit)
   }
 })
+
+test_that("BT and BT-SBM return geometrically normalised draws", {
+  data <- tennis_toy()
+  control <- mcmc_control(iter = 40, burnin = 20, seed = 7)
+  bt <- fit_model(data, bt_model(), control)
+  raw <- posterior_strength(bt, scale = "raw")
+  normalised <- posterior_strength(bt, scale = "geometric")
+  expect_identical(normalised, bt$draws$normalised_item_strength)
+  expect_equal(normalised, raw / exp(rowMeans(log(raw))))
+  bt$draws$normalised_item_strength <- NULL
+  expect_equal(posterior_strength(bt, scale = "geometric"), normalised)
+
+  sbm <- fit_model(data, bt_sbm_model(), control)
+  blocks <- sbm$draws$normalised_block_strength
+  for (s in seq_along(blocks)) {
+    labels <- sbm$draws$item_cluster[s, ]
+    occupied <- unique(labels)
+    raw_blocks <- sbm$draws$latent_strength[[s]][occupied]
+    expect_equal(blocks[[s]][occupied], raw_blocks / exp(mean(log(raw_blocks))))
+    expect_identical(is.na(blocks[[s]]), is.na(sbm$draws$latent_strength[[s]]))
+  }
+  normalised <- posterior_strength(sbm, scale = "geometric")
+  expect_equal(normalised, RBBayes:::.implied_ability_from_blocks(
+    sbm$draws$item_cluster, blocks))
+  expect_equal(strength_summary(sbm, scale = "geometric")$mean,
+               sort(colMeans(normalised), decreasing = TRUE))
+  sbm$draws$normalised_block_strength <- NULL
+  expect_equal(posterior_strength(sbm, scale = "geometric"), normalised)
+})

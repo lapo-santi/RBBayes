@@ -7,7 +7,7 @@
 posterior_strength(
   fit,
   summary = c("draws", "mean"),
-  scale = c("relative", "share", "raw")
+  scale = c("relative", "share", "raw", "geometric")
 )
 }
 \arguments{
@@ -16,8 +16,9 @@ posterior_strength(
 \item{summary}{Either \code{"draws"} or \code{"mean"}.}
 
 \item{scale}{\code{"relative"} (default, arithmetic mean one), \code{"share"}
-(item shares summing to one), or \code{"raw"} (the strengths as stored by
-the sampler). For BT--SBM, \code{"relative"} uses the occupied-block mean.}
+(item shares summing to one), \code{"raw"} (stored strengths), or
+\code{"geometric"} (geometric mean one). For BT--SBM, \code{"relative"}
+and \code{"geometric"} centre over occupied blocks before mapping to players.}
 }
 \value{
 A draws matrix or named posterior mean vector.

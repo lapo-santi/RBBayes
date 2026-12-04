@@ -7,7 +7,7 @@
 strength_summary(
   fit,
   credible_mass = 0.9,
-  scale = c("relative", "share", "raw")
+  scale = c("relative", "share", "raw", "geometric")
 )
 }
 \arguments{
@@ -16,8 +16,9 @@ strength_summary(
 \item{credible_mass}{Width of the central posterior interval, in (0, 1).}
 
 \item{scale}{\code{"relative"} (default, arithmetic mean one), \code{"share"}
-(item shares summing to one), or \code{"raw"} (the strengths as stored by
-the sampler). For BT--SBM, \code{"relative"} uses the occupied-block mean.}
+(item shares summing to one), \code{"raw"} (stored strengths), or
+\code{"geometric"} (geometric mean one). For BT--SBM, \code{"relative"}
+and \code{"geometric"} centre over occupied blocks before mapping to players.}
 }
 \value{
 A data frame with one row per item, ordered from larger to smaller

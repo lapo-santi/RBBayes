@@ -91,6 +91,7 @@ fit_model <- function(data, model, control = mcmc_control()) {
     return(.new_fit(draws = list(
       latent_strength = raw$lambda_samples,
       item_strength = raw$lambda_samples,
+      normalised_item_strength = raw$lambda_normalised_samples,
       # Compatibility aliases, superseded by latent_strength/item_strength.
       ability = raw$lambda_samples,
       item_ability = raw$lambda_samples
@@ -125,6 +126,7 @@ fit_model <- function(data, model, control = mcmc_control()) {
       n_item_clusters = raw$K_per_iter,
       latent_strength = raw$lambda_samples,
       block_strength = relative_blocks,
+      normalised_block_strength = raw$lambda_normalised_samples,
       item_strength = implied,
       ability = raw$lambda_samples,
       item_ability = implied,
@@ -443,8 +445,9 @@ posterior_similarity <- function(fit, target = c("item", "ranking")) {
 #' @param fit A simple BT/PL or item-SBM fit.
 #' @param summary Either `"draws"` or `"mean"`.
 #' @param scale `"relative"` (default, arithmetic mean one), `"share"`
-#'   (item shares summing to one), or `"raw"` (the strengths as stored by
-#'   the sampler). For BT--SBM, `"relative"` uses the occupied-block mean.
+#'   (item shares summing to one), `"raw"` (stored strengths), or
+#'   `"geometric"` (geometric mean one). For BT--SBM, `"relative"`
+#'   and `"geometric"` centre over occupied blocks before mapping to players.
 #'
 #' @return A draws matrix or named posterior mean vector.
 #' @export
@@ -455,7 +458,7 @@ posterior_similarity <- function(fit, target = c("item", "ranking")) {
 #'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' posterior_strength(fit)
 posterior_strength <- function(fit, summary = c("draws", "mean"),
-                               scale = c("relative", "share", "raw")) {
+                               scale = c("relative", "share", "raw", "geometric")) {
   if (!inherits(fit, "btsbm_fit")) stop("`fit` must be a `btsbm_fit` object.", call. = FALSE)
   summary <- match.arg(summary)
   scale <- match.arg(scale)
@@ -463,9 +466,19 @@ posterior_strength <- function(fit, summary = c("draws", "mean"),
   if (is.null(draws)) {
     stop("Item strengths are not available until mixture/LBM post-processing is implemented.", call. = FALSE)
   }
-  if (scale == "relative" && .uses_block_mean(fit)) {
-    blocks <- .normalise_occupied_block_strengths(fit$draws$item_cluster,
-                                                 fit$draws$latent_strength)
+  if (scale == "geometric" && !is.null(fit$draws$normalised_item_strength)) {
+    draws <- fit$draws$normalised_item_strength
+  } else if (scale %in% c("relative", "geometric") && .uses_block_mean(fit)) {
+    if (scale == "geometric") {
+      blocks <- fit$draws$normalised_block_strength
+      if (is.null(blocks)) {
+        blocks <- .normalise_occupied_block_strengths(
+          fit$draws$item_cluster, fit$draws$latent_strength, .geometric_mean_one)
+      }
+    } else {
+      blocks <- .normalise_occupied_block_strengths(fit$draws$item_cluster,
+                                                   fit$draws$latent_strength)
+    }
     draws <- .implied_ability_from_blocks(fit$draws$item_cluster, blocks)
   } else {
     draws <- .rescale_strength_draws(draws, scale)
@@ -480,7 +493,8 @@ posterior_strength <- function(fit, summary = c("draws", "mean"),
 
 # Normalise the occupied block vector before expanding it to player strengths.
 # Keep unused label slots as NA, including any finite but unoccupied entries.
-.normalise_occupied_block_strengths <- function(cluster_draws, strength_draws) {
+.normalise_occupied_block_strengths <- function(cluster_draws, strength_draws,
+                                                normalise = function(x) x / mean(x)) {
   lapply(seq_len(nrow(cluster_draws)), function(s) {
     occupied <- sort(unique(cluster_draws[s, ]))
     lambda <- strength_draws[[s]]
@@ -489,7 +503,7 @@ posterior_strength <- function(fit, summary = c("draws", "mean"),
       stop("Occupied block strengths must be finite and positive.", call. = FALSE)
     }
     result <- rep(NA_real_, length(lambda))
-    result[occupied] <- values / mean(values)
+    result[occupied] <- normalise(values)
     result
   })
 }
@@ -499,6 +513,10 @@ posterior_strength <- function(fit, summary = c("draws", "mean"),
   switch(scale,
     relative = draws / rowMeans(draws),
     share = draws / rowSums(draws),
+    geometric = {
+      log_draws <- log(draws)
+      exp(log_draws - rowMeans(log_draws))
+    },
     raw = draws)
 }
 
@@ -526,7 +544,8 @@ posterior_strength <- function(fit, summary = c("draws", "mean"),
 #' fit <- fit_model(data, bt_sbm_model(),
 #'                  mcmc_control(iter = 60, burnin = 30, seed = 1))
 #' strength_summary(fit)
-strength_summary <- function(fit, credible_mass = 0.9, scale = c("relative", "share", "raw")) {
+strength_summary <- function(fit, credible_mass = 0.9,
+                             scale = c("relative", "share", "raw", "geometric")) {
   if (!inherits(fit, "btsbm_fit")) {
     stop("'fit' must be a btsbm_fit object.", call. = FALSE)
   }
