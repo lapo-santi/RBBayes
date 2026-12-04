@@ -278,12 +278,15 @@ gibbs_bt_simple <- function(
       lambda[i] <- stats::rgamma(1, shape, rate)
     }
 
-    # Refresh the total strength while preserving the strength shares.
+    # Refresh the total strength T while preserving the shares. Equivalently,
+    # multiply the geometric-mean-one strengths by T / sum(lambda_tilde).
     total_strength <- stats::rgamma(1L, shape = n * a, rate = b)
     lambda <- lambda / sum(lambda) * total_strength
 
     if (iter > T_burn) {
       keep_idx <- keep_idx + 1L
+      # Read lambda_samples for refreshed draws or lambda_normalised_samples
+      # for geometric-mean-one draws. Both give the same win probabilities.
       lambda_store[keep_idx, ] <- lambda
       lambda_normalised_store[keep_idx, ] <- .geometric_mean_one(lambda)
     }

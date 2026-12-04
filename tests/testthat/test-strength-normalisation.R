@@ -61,3 +61,27 @@ test_that('PL reporting weights unequal item blocks and retains older scales', {
     }
   }
 })
+
+test_that("simple PL refreshes the total and rescales saved waiting times", {
+  data <- sushi_toy(n_rankings = 8, rank_length = 3, seed = 1)
+  n <- data$n_items
+  a <- 2
+  b <- 3
+  model <- pl_model(a, b, identifiability = pl_identifiability("sum"))
+  control <- mcmc_control(iter = 2, burnin = 0, seed = 42, store = "augmented")
+  fit <- fit_model(data, model, control)
+
+  set.seed(control$seed)
+  strength <- stats::rgamma(n, shape = a + 1, rate = b + 1)
+  wins <- tabulate(as.integer(data$rankings), nbins = n)
+  for (s in seq_len(control$iter)) {
+    augmented <- RBBayes:::.pl_draw_augmentation(data$rankings, strength)
+    updated <- stats::rgamma(n, shape = a + wins, rate = b + augmented$exposure)
+    total <- stats::rgamma(1, shape = n * a, rate = b)
+    shares <- updated / sum(updated)
+    strength <- shares * total
+    expect_equal(unname(fit$draws$latent_strength[s, ]), strength)
+    expect_equal(unname(fit$draws$item_strength[s, ]), shares)
+    expect_equal(fit$draws$augmented[s, , ], augmented$Z * sum(updated) / total)
+  }
+})

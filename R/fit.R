@@ -6,10 +6,10 @@
 #' PLuce exponential-race architecture; their high-performance C++ kernels are
 #' a later parity-tested optimisation.
 #'
-#' After sampling strengths, BT refreshes their total from a Gamma distribution
-#' with shape equal to the prior shape times the number of players, and with
-#' the prior rate. BT--SBM uses the number of occupied blocks in the current
-#' draw instead. The update preserves the shares of the total strength.
+#' After sampling strengths, simple BT and simple PL refresh their total from
+#' a Gamma distribution with shape equal to the prior shape times the number
+#' of items and with the prior rate. BT--SBM uses the number of occupied blocks
+#' in the current draw. The update preserves the shares of the total strength.
 #'
 #' BT--SBM reporting normalises the occupied block strengths to arithmetic
 #' mean one in each retained draw, then maps these strengths to players.

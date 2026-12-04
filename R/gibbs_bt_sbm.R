@@ -219,7 +219,8 @@ gibbs_bt_sbm <- function(
     }
     lambda_curr[csize == 0L] <- NA_real_
 
-    ## Refresh the total strength over occupied blocks, conditional on the partition.
+    ## Refresh the total strength T over occupied blocks. Equivalently,
+    ## multiply the geometric-mean-one block strengths by T / sum(lambda_tilde).
     old_total <- sum(lambda_curr[occ])
     new_total <- stats::rgamma(1L, shape = length(occ) * a_curr, rate = b_eff)
     lambda_curr[occ] <- lambda_curr[occ] / old_total * new_total
@@ -228,6 +229,8 @@ gibbs_bt_sbm <- function(
     if (iter > T_burn) {
       save_i <- save_i + 1L
       x_samples[save_i, ]      <- x_curr
+      # Read lambda_samples for refreshed draws or lambda_normalised_samples
+      # for geometric-mean-one block draws. Both give the same win probabilities.
       lambda_list[[save_i]]    <- lambda_curr
       lambda_normalised <- rep(NA_real_, length(lambda_curr))
       lambda_normalised[occ] <- .geometric_mean_one(lambda_curr[occ])
