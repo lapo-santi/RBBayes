@@ -1,115 +1,13 @@
-# Prepare the student page and downloads from the canonical tutorial.
-# Run from the package root before pkgdown::build_site(). No student setup
-# commands are executed here; installation and editor-launch chunks are skipped.
-main <- function() {
-  stopifnot(file.exists("DESCRIPTION"), file.exists("inst/tutorial/RBBayes-tutorial.Rmd"))
-  source <- "inst/tutorial/RBBayes-tutorial.Rmd"
-  assets <- "pkgdown/assets/tutorial"
-  dir.create(assets, recursive = TRUE, showWarnings = FALSE)
+# Stage the Quarto presentation downloads before building the pkgdown site.
+presentation <- "pkgdown/presentation"
+assets <- "pkgdown/assets/tutorial"
+source_files <- file.path(presentation, c("BTSBM-presentation.qmd", "styles.css"))
+html <- file.path(presentation, "BTSBM-presentation.html")
 
-  lines <- readLines(source, warn = FALSE)
-  starts <- grep("^```\\{r[ ,]", lines)
-  chunks <- list()
-  options <- list()
-  for (start in starts) {
-    header <- sub("^```\\{r[ ,]+", "", lines[start])
-    header <- sub("\\}$", "", header)
-    label <- trimws(strsplit(header, ",", fixed = TRUE)[[1L]][1L])
-    following <- seq.int(start + 1L, length(lines))
-    end <- following[which(trimws(lines[following]) == "```")[1L]]
-    chunks[[label]] <- lines[seq.int(start + 1L, end - 1L)]
-    options[[label]] <- header
-  }
+stopifnot(all(file.exists(c(source_files, html))))
+dir.create(assets, recursive = TRUE, showWarnings = FALSE)
 
-  # Publish current output rather than trusting a potentially stale checked-in HTML.
-  rmarkdown::render(source, output_dir = normalizePath("inst/tutorial"),
-                    envir = new.env(parent = globalenv()), quiet = TRUE)
-  html <- "inst/tutorial/RBBayes-tutorial.html"
-  writeLines(sub("[[:blank:]]+$", "", readLines(html, warn = FALSE)), html)
-  stopifnot(file.copy(source, file.path(assets, "RBBayes-tutorial.Rmd"), overwrite = TRUE),
-            file.copy("inst/tutorial/RBBayes-tutorial.html",
-                      file.path(assets, "RBBayes-tutorial.html"), overwrite = TRUE))
-
-  # A plain script keeps the labelled analysis sections and optional-package
-  # guards. It never automatically installs packages, opens a browser or edits files.
-  script <- c(
-    "# RBBayes practicals: BT, BT-SBM and PL",
-    "# Setup and downloads: https://lapo-santi.github.io/RBBayes/tutorial.html",
-    "# Open RBBayes-tutorial.Rproj, install packages, then run sections in order.",
-    "# To display all output when sourcing: source('RBBayes-tutorial.R', echo = TRUE)", ""
-  )
-  skip <- c("setup", "install", "tutorial-read", "tutorial-path")
-  for (label in setdiff(names(chunks), skip)) {
-    code <- chunks[[label]]
-    header <- options[[label]]
-    if (grepl("eval\\s*=\\s*FALSE", header)) next
-    script <- c(script, paste0("# ---- ", label, " ----"))
-    if (grepl("eval\\s*=\\s*has_coda", header)) {
-      code <- c("if (has_coda) {", paste0("  ", code), "}")
-    } else if (grepl("eval\\s*=\\s*has_bayesplot", header)) {
-      # R prints only the final value of an if block; print both optional plots.
-      plot_calls <- startsWith(code, "bayesplot::")
-      code[plot_calls] <- paste0("print(", code[plot_calls], ")")
-      code <- c("if (has_bayesplot) {", paste0("  ", code), "}")
-    }
-    script <- c(script, code, "")
-  }
-  parse(text = script)
-  writeLines(script, file.path(assets, "RBBayes-tutorial.R"))
-
-  install <- c("# Run once in the RStudio Console before the workshop.",
-               chunks[["install"]], "", chunks[["install-optional"]])
-  parse(text = install)
-  writeLines(install, file.path(assets, "install-packages.R"))
-
-  # The project file makes the extracted folder the student's working directory.
-  stage <- tempfile("rbbayes-student-")
-  project <- file.path(stage, "RBBayes-tutorial")
-  dir.create(project, recursive = TRUE)
-  student_files <- c("RBBayes-tutorial.Rmd", "RBBayes-tutorial.R", "install-packages.R")
-  stopifnot(all(file.copy(file.path(assets, student_files), project)))
-  writeLines(c("Version: 1.0", "", "RestoreWorkspace: No", "SaveWorkspace: No",
-               "AlwaysSaveHistory: Default", "", "Encoding: UTF-8",
-               "UseSpacesForTab: Yes", "NumSpacesForTab: 2"),
-             file.path(project, "RBBayes-tutorial.Rproj"))
-  writeLines(c("RBBayes course files", "",
-               "1. Install R, RStudio and the build tools listed on the tutorial page.",
-               "2. Extract this folder and open RBBayes-tutorial.Rproj in RStudio.",
-               "3. Run getwd() in the R Console: it should show this extracted folder.",
-               "4. Run install-packages.R once before the workshop to install RBBayes from GitHub.",
-               "5. Open RBBayes-tutorial.Rmd and run its labelled chunks in order.",
-               "   Or open RBBayes-tutorial.R for the plain-script version.", "",
-               "Full setup and worked output:",
-               "https://lapo-santi.github.io/RBBayes/tutorial.html"),
-             file.path(project, "README.txt"))
-  zipfile <- file.path(normalizePath(assets), "RBBayes-tutorial.zip")
-  if (file.exists(zipfile)) unlink(zipfile)
-  previous <- getwd()
-  on.exit(setwd(previous), add = TRUE)
-  setwd(stage)
-  utils::zip(zipfile, "RBBayes-tutorial", flags = "-qr9X")
-  setwd(previous)
-  stopifnot(file.exists(zipfile))
-
-  fenced <- function(code) paste(c("```r", code, "```"), collapse = "\n")
-  combine <- function(labels) unlist(lapply(labels, function(label) c(chunks[[label]], "")))
-  replacements <- list(
-    "<!-- INSTALL_CODE -->" = fenced(chunks[["install"]]),
-    "<!-- INSTALL_OPTIONAL_CODE -->" = fenced(chunks[["install-optional"]]),
-    "<!-- BT_CODE -->" = fenced(combine(c("simulate", "as-bt-data", "fit-bt", "bt-strength"))),
-    "<!-- BTSBM_CODE -->" = fenced(combine(c("simulate-sbm", "fit-sbm", "K-table"))),
-    "<!-- PL_CODE -->" = fenced(combine(c("pl-data", "pl-fit", "pl-strength")))
-  )
-  page <- paste(readLines("pkgdown/tutorial-page.md", warn = FALSE), collapse = "\n")
-  for (marker in names(replacements)) {
-    # Keep example sections optional so the page can be shortened independently.
-    if (!grepl(marker, page, fixed = TRUE)) next
-    parts <- strsplit(page, marker, fixed = TRUE)[[1L]]
-    stopifnot(length(parts) == 2L)
-    page <- paste0(parts[1L], replacements[[marker]], parts[2L])
-  }
-  writeLines(sub("[[:space:]]+$", "", page), "tutorial.md")
-  cat("Prepared tutorial.html source, student downloads and RStudio starter ZIP.\n")
-}
-
-main()
+archive <- file.path(assets, "RBBayes-presentation-source.zip")
+if (file.exists(archive)) unlink(archive)
+stopifnot(utils::zip(archive, source_files, flags = "-jXq") == 0L)
+stopifnot(file.copy(html, assets, overwrite = TRUE))

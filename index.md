@@ -34,8 +34,7 @@ Applications include, among the others, **sports analytics**, **psychometrics**,
 
 ### Quick Links
 
-Start with the [Tutorial](tutorial.html) for downloadable course code,
-R/RStudio setup, build tools, package installation and the working directory.
+Download the Quarto source or compiled slides from the [Tutorial](tutorial.html).
 
 For a complete overview of all functions, see the 👉 [Function Reference](https://lapo-santi.github.io/RBBayes/reference/index.html)
 For a step-by-step example using tennis data, visit the 👉 [Getting Started Vignette](https://lapo-santi.github.io/RBBayes/articles/getting-started.html)
@@ -135,10 +134,24 @@ install.packages("RBBayes", type = "binary")
 
 On Linux, use `install.packages("RBBayes")` with the system build tools installed.
 
-### Developer installation
+### Developer installation {#developer-build-from-source}
 
-Before the CRAN release, or to edit and rebuild the C++ code, follow the
-[developer setup guide](tutorial.html#developer-build-from-source).
+The GitHub installation compiles the C++ code. Install the build tools for
+your operating system before running the R commands below.
+
+- **macOS.** Run `xcode-select --install` in Terminal.
+- **Windows.** Install [Rtools for your R version](https://cran.r-project.org/bin/windows/Rtools/),
+  then restart RStudio.
+- **Linux.** Install the C/C++ build tools and R development headers.
+  On Debian and Ubuntu, install `build-essential` and `r-base-dev`.
+
+```r
+install.packages("remotes")
+remotes::install_github("lapo-santi/RBBayes", upgrade = "never")
+```
+
+To edit the C++ code, clone the repository, edit `src/`, then run
+`remotes::install_local(".", upgrade = "never")` from the repository root.
 
 ---
 

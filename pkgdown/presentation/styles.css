@@ -1,0 +1,70 @@
+/* Restrained academic styling; mirrors the reference's simple slide grammar.
+   The reference's custom uobpres extension was not supplied. */
+:root { --r-main-font: Arial, Helvetica, sans-serif; --r-heading-font: Arial, Helvetica, sans-serif; --r-main-font-size: 30px; --r-main-color: #252525; --r-heading-color: #54256e; --r-link-color: #54256e; }
+.reveal h1 { font-size: 1.8em; font-weight: 600; }
+.reveal h2 { font-size: 1.3em; font-weight: 600; margin-bottom: .65em; }
+.reveal .slide ul { line-height: 1.5; }
+.reveal .slide li { margin-bottom: .3em; }
+.reveal pre { font-size: .65em; box-shadow: none; width: 100%; }
+.reveal pre code { max-height: 440px; padding: 14px 18px; }
+.reveal table { font-size: .72em; width: 100%; }
+.reveal table th { color: #54256e; }
+.reveal .plot { display: block; margin: 0 auto; max-width: 100%; height: 430px; object-fit: contain; }
+.reveal .plot-tall { display: block; margin: 0 auto; max-width: 100%; height: 505px; object-fit: contain; }
+.reveal figure { margin: 0; }
+.reveal figcaption { display: none; }
+.reveal .reading { font-size: .73em; line-height: 1.25; margin-top: 12px; }
+.reveal .reading p { margin: 0; }
+.reveal .slide-number { color: #54256e; background: transparent; }
+.reveal .title-slide h1 { font-size: 1.7em; }
+.reveal .title-slide .subtitle { font-size: .85em; }
+.reveal .title-slide .quarto-title-authors { margin-top: 1.5em; }
+
+/* Figures already have a reading instruction; keep alt text accessible without
+   displaying it as a second on-slide caption. */
+.reveal .slide > p:has(> img.plot),
+.reveal .slide > p:has(> img.plot-tall) { margin: 0; }
+.reveal .compact-output { font-size: .58em; line-height: 1.15; }
+.reveal section#model-options table { font-size: .61em; }
+.reveal section#notation table { font-size: .68em; }
+
+.reveal .compact-output code { max-height: 560px; padding-top: 6px; padding-bottom: 6px; }
+
+.reveal .trace-plot { display: block; margin: 0 auto; max-width: 100%; height: 310px; object-fit: contain; }
+
+/* Code-along: name of the tutorial chunk students should run. */
+.reveal .chunk-tag { font-size: .5em; color: #54256e; margin: -0.6em 0 0.3em 0; font-family: monospace; }
+.reveal .chunk-tag p { margin: 0; }
+.reveal .chunk-tag::before { content: "▶ R chunk · "; color: #7f7f7f; }
+
+/* Keep every figure inside the slide. */
+.reveal .cell-output-display img { max-height: 520px; width: auto; max-width: 100%; display: block; margin: 0 auto; }
+.reveal .quarto-layout-panel .cell-output-display img { max-height: 520px; }
+
+/* Compact source-installation guidance beside the package-install code. */
+.reveal .build-tools-box {
+  border-left: 4px solid #54256e;
+  background: #f4f0f7;
+  padding: 10px 16px;
+  margin: 0 0 18px 0;
+  font-size: .62em;
+  line-height: 1.3;
+}
+.reveal .build-tools-box p { margin: 0 0 .4em 0; }
+.reveal .build-tools-box p:last-child { margin-bottom: 0; }
+
+/* Exercises have their own visual environment; answers reveal on a click. */
+.reveal .exercise {
+  border-left: 5px solid #0072B2;
+  background: #edf5fa;
+  padding: 12px 18px;
+  margin: 0 0 16px;
+  font-size: .85em;
+  line-height: 1.35;
+}
+.reveal .exercise p { margin: 0; }
+.reveal .exercise-result { margin-top: 18px; }
+.reveal #when-does-win-rate-ordering-fail td:has(.unplayed) {
+  background: #ededed;
+  color: #595959;
+}

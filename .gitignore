@@ -22,3 +22,5 @@ src/*.a
 *.Rcheck/
 /tutorial-rendered
 /pkgdown/assets/tutorial/
+/pkgdown/presentation/BTSBM-presentation.html
+/pkgdown/presentation/BTSBM-presentation_files/

@@ -31,12 +31,17 @@ jobs:
         with:
           use-public-rspm: true
 
+      - uses: quarto-dev/quarto-actions/setup@v2
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown, any::rmarkdown, any::knitr, any::coda, any::bayesplot, any::salso, any::BayesMallows, local::.
+          extra-packages: any::pkgdown, any::rmarkdown, any::knitr, any::coda, any::bayesplot, any::salso, any::BayesMallows, any::dplyr, any::tidyr, any::ggplot2, local::.
           needs: website
 
-      - name: Prepare tutorial page and student downloads
+      - name: Render the Quarto presentation
+        run: quarto render pkgdown/presentation/BTSBM-presentation.qmd
+
+      - name: Prepare presentation downloads
         run: Rscript pkgdown/build-tutorial.R
 
       - name: Build site
@@ -47,6 +52,6 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4.5.0
         with:
-          clean: false
+          clean: true
           branch: gh-pages
           folder: docs

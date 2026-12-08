@@ -21,7 +21,7 @@ tools installed, use `install.packages("RBBayes")`.
 ### Developer installation
 
 Before the CRAN release, or to test unreleased changes, use the GitHub source
-build. Follow the [developer setup guide](https://lapo-santi.github.io/RBBayes/tutorial.html#developer-build-from-source)
+build. Follow the [developer setup guide](https://lapo-santi.github.io/RBBayes/#developer-build-from-source)
 for the compiler tools.
 
 ```r
@@ -113,9 +113,8 @@ matrix and the remaining PLuce-porting work.
 
 ## Documentation
 
-Start with the [Tutorial page](https://lapo-santi.github.io/RBBayes/tutorial.html)
-for the course files, worked examples and step-by-step R/RStudio setup.
-It includes build tools, package installation and working-directory instructions.
+Download the Quarto source and stylesheet or the compiled code-along slides
+from the [Tutorial page](https://lapo-santi.github.io/RBBayes/tutorial.html).
 
 - The hands-on tutorial is installed inside the package's `tutorial/` folder.
   Installation does not open it or copy it into your project, and this file

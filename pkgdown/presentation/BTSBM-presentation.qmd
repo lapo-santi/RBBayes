@@ -1,0 +1,923 @@
+---
+pagetitle: "RBBayes code-along"
+author: "Lapo Santi and Nial Friel"
+lang: en-GB
+format:
+  revealjs:
+    theme: simple
+    css: styles.css
+    slide-number: c/t
+    transition: none
+    background-transition: none
+    center: false
+    width: 1280
+    height: 800
+    margin: 0.07
+    embed-resources: true
+    html-math-method: mathml
+    code-line-numbers: false
+    controls: true
+    progress: true
+    navigation-mode: linear
+execute:
+  echo: true
+  eval: true
+  warning: false
+  message: false
+knitr:
+  opts_chunk:
+    dev: png
+    dpi: 110
+    fig.align: center
+---
+
+# R Session 1 · Bradley–Terry
+
+## ATP match data
+
+Subset of the $n=40$ players with the best last recorded ATP ranks in the 2017 data.
+
+Run the installation chunk in a fresh R session before loading the packages.
+
+```{r install-rbbayes}
+#| eval: false
+remotes::install_github("lapo-santi/RBBayes", upgrade = "never")
+```
+
+```{r packages}
+library(RBBayes)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+has_coda <- requireNamespace("coda", quietly = TRUE)
+has_bayesplot <- requireNamespace("bayesplot", quietly = TRUE)
+```
+
+```{r atp-load}
+atp <- ATP_2000_2025[["2017"]]
+top40 <- head(order(atp$players_df$last_rank), 40)
+players <- atp$players_df[top40, ]
+W <- atp$Y_ij[top40, top40]
+atp_data <- as_bt_data(W, format = "matrix",
+  item_labels = make.unique(players$player_label))
+```
+
+
+
+## Summary statistics
+
+### Aggregate level
+
+Let $W_{ij}$ count wins by player $i$ over player $j$. Then $N_{ij}=W_{ij}+W_{ji}$ counts their matches.
+
+```{r atp-eda}
+N <- W + t(W)
+tibble(Players = nrow(W), Matches = sum(W),
+       `Pairs that played` = sum(N[upper.tri(N)] > 0),
+       `Possible pairs` = choose(nrow(W), 2)) |> knitr::kable()
+```
+
+### Individual player level
+
+```{r atp-player-summary}
+#| echo: false
+atp_players <- dplyr::summarise(atp_data) |>
+  as_tibble() |>
+  mutate(last_rank = players$last_rank)
+atp_players |>
+  select(item, matches, wins, win_rate) |>
+  arrange(desc(matches)) |>
+  slice_head(n = 6) |>
+  knitr::kable(digits = 2)
+```
+
+
+## Histogram of players' matches
+
+```{r atp-match-counts}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 4.7
+ggplot(atp_players, aes(matches)) +
+  geom_histogram(binwidth = 2, fill = "#0072B2", colour = "white") +
+  labs(x = "Matches against other top-40 players", y = "Players") +
+  theme_minimal(base_size = 15)
+```
+
+
+
+## ATP ranking and observed win rate
+
+```{r atp-win-rate}
+#| echo: false
+#| fig-width: 9.3
+#| fig-height: 4.8
+ggplot(atp_players, aes(last_rank, win_rate)) +
+  geom_point(aes(size = matches), alpha = 0.6, colour = "#0072B2") +
+  scale_radius(limits = c(0, max(atp_players$matches)), range = c(0, 7)) +
+  scale_x_log10(breaks = c(1, 2, 5, 10, 20, 40)) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(x = "Last observed ATP ranking in 2017 (log scale)",
+       y = "Win rate", size = "Matches") +
+  theme_minimal(base_size = 15)
+```
+
+::: {.reading}
+Dot diameter is proportional to the number of matches in the subset. Each win rate averages outcomes against that player’s opponents.
+:::
+
+## Observed wins ordered by win rate
+
+```{r atp-observed}
+#| echo: false
+#| fig-width: 9.6
+#| fig-height: 6.2
+adjacency <- plot(atp_data, format = "adjacency", reorder = TRUE)
+cells <- with(adjacency$data, cbind(as.character(winner), as.character(loser)))
+matches <- atp_data$wins + t(atp_data$wins)
+adjacency$data$wins[matches[cells] == 0L] <- NA_integer_
+
+adjacency +
+  scale_fill_gradient(
+    low = "#FFF7EC", high = "#D7301F", na.value = "#B8C1C9", name = "Wins"
+  ) +
+  labs(title = NULL, subtitle = NULL) +
+  theme(axis.text = element_text(size = 8, colour = "#222222"))
+```
+
+::: {.reading}
+Both axes contain all 40 players, ordered by decreasing observed win rate within the subset. Each cell counts the row player’s wins over the column player. Grey cells have no matches, including the diagonal. 
+:::
+
+
+
+## The Bayesian Bradley–Terry model
+
+Player $i$ has strength $\lambda_i$. In a match against player $j$, their win probability is $\lambda_i/(\lambda_i+\lambda_j)$.
+
+```{r fit-bt}
+bt_fit <- fit_model(
+  atp_data,
+  bt_model(shape_lambda = 4),
+  mcmc_control(iter = 8000, burnin = 4000, seed = 12)
+)
+```
+
+The independent Gamma priors have shape 4. Rate is fixed. `burnin` sets the number of discarded iterations.
+
+
+
+## Bradley–Terry fit summary
+
+```{r bt-summary}
+#| class-output: compact-output
+bt_summary <- summary(bt_fit)
+bt_summary$relative_strengths <- NULL
+print(bt_summary)
+```
+
+::: notes
+Check the number of matches and retained draws first. The strength estimates follow the normalisation slide.
+:::
+
+## Normalising Bradley–Terry strengths
+
+**1. Normalise.** Divide each strength by the geometric mean across all $n$ players.
+
+$$
+\widetilde\lambda_i^{(t)}=
+\frac{\lambda_i^{(t)}}{\left(\prod_{j=1}^{n}\lambda_j^{(t)}\right)^{1/n}},
+\qquad i=1,\ldots,n.
+$$
+
+**2. Restore the scale.** Multiply every normalised strength by the same Gamma draw.
+
+$$
+\Lambda^{(t)} \mid \widetilde{\boldsymbol\lambda}^{(t)}
+\sim \mathrm{Gamma}\!\left(na,\ b\sum_{j=1}^{n}\widetilde\lambda_j^{(t)}\right),
+\qquad
+\lambda_i^{(t)} \leftarrow \Lambda^{(t)}\widetilde\lambda_i^{(t)}.
+$$
+
+The sampler saves both scales. The normalised strengths have geometric mean 1 in each retained draw. Both scales give the same win probabilities.
+
+::: notes
+The Gamma distribution uses shape and rate. In each iteration, the code first normalises by the geometric mean, then draws the total strength $T^{(t)} \sim \mathrm{Gamma}(na,b)$. It sets the multiplier to $T^{(t)}/\sum_j\widetilde\lambda_j^{(t)}$ and uses the refreshed strengths in the next iteration. This gives the same update as multiplying the strength shares by the new total.
+
+Use `posterior_strength(bt_fit, scale = "geometric")` for normalised player draws and `posterior_strength(bt_fit, scale = "raw")` for refreshed draws. The low-level sampler returns these as `lambda_normalised_samples` and `lambda_samples`.
+:::
+
+## Posterior normalised Bradley–Terry strengths {.nostretch}
+
+```{r bt-strength}
+#| echo: false
+#| fig-width: 10.2
+#| fig-height: 6.3
+#| out-width: 880px
+bt_draws <- posterior_strength(bt_fit, scale = "geometric")
+colnames(bt_draws) <- atp_data$item_labels
+bt_strength <- strength_summary(bt_fit, scale = "geometric") |>
+  mutate(player = factor(item, levels = item))
+
+ggplot(bt_strength, aes(player, mean)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.18) +
+  geom_point(colour = "#0072B2", size = 1.8) +
+  labs(x = NULL,
+       y = expression("Normalised player strength " * bgroup("(", tilde(lambda)[i], ")"))) +
+  theme_minimal(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1, size = 9),
+        axis.title.y = element_text(size = 17, margin = margin(r = 8)),
+        panel.grid.major.x = element_blank())
+```
+
+::: {.reading}
+Points and bars show posterior means and 90% credible intervals of $\widetilde\lambda_i$ for all 40 players. The dashed line at 1 marks the geometric mean across players in each draw.
+:::
+
+## Trace plots for two player strengths
+
+```{r bt-trace}
+#| echo: false
+#| fig-width: 9.3
+#| fig-height: 5
+trace_players <- head(bt_strength$item, 2)
+trace_strengths <- bt_draws[, trace_players, drop = FALSE]
+
+trace_data <- as_tibble(trace_strengths) |>
+  mutate(iteration = bt_fit$control$burnin + row_number()) |>
+  pivot_longer(all_of(trace_players), names_to = "player", values_to = "strength")
+
+ggplot(trace_data, aes(iteration, strength)) +
+  geom_line(colour = "#0072B2", linewidth = 0.25, alpha = 0.7) +
+  facet_wrap(vars(player), ncol = 1, scales = "free_y") +
+  labs(x = "MCMC iteration",
+       y = expression("Normalised strength " * bgroup("(", tilde(lambda)[i], ")"))) +
+  theme_minimal(base_size = 15)
+```
+
+::: {.reading}
+Each panel traces $\widetilde\lambda_i^{(t)}$, the named player’s strength relative to the geometric mean in each retained draw.
+:::
+
+## Posterior ranks
+
+```{r bt-ranks}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 5
+plot_rank_intervals(bt_fit, max_players = 12) +
+  scale_x_continuous(breaks = c(1, seq(2, 40, by = 2))) +
+  theme(axis.text.x = element_text(angle = 0))
+```
+
+::: {.reading}
+Rank 1 is strongest. Each interval describes a player's posterior rank among all the players.
+:::
+
+::: notes
+To compare two players directly, use paired posterior draws and ask how often one has the larger strength. Overlap between their marginal credible intervals does not give that probability. In Session 2, the same comparison can put positive probability on an exact tie.
+:::
+
+## Who is stronger than whom? · BT
+
+$$
+\Pr(\widetilde\lambda_i > \widetilde\lambda_j\mid W,N)
+$$
+
+```{r bt-prob-stronger}
+#| eval: false
+plot_prob_stronger(bt_fit, show_values = FALSE) +
+  labs(title = NULL, subtitle = NULL) +
+  guides(fill = guide_colourbar(title = expression(Pr(tilde(lambda)[i] > tilde(lambda)[j] ~ "|" ~ W * "," ~ N)))) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 8),
+        axis.text.y = element_text(size = 8))
+```
+
+Count the fraction of retained draws in which the row player's strength exceeds the column player's.
+
+## Pairwise strength probabilities · BT {.nostretch}
+
+```{r bt-prob-stronger-run}
+#| ref.label: "bt-prob-stronger"
+#| echo: false
+#| fig-width: 9.5
+#| fig-height: 6.3
+#| out-width: 860px
+```
+
+::: {.reading}
+All 40 players appear on both axes. Read the row as player $i$ and the column as player $j$. For distinct players, the two directions sum to 1.
+:::
+
+# R Session 2 · Clustered Bradley–Terry
+
+## Players can share a strength
+
+Player $i$ belongs to block $x_i$. There are $K$ occupied blocks, with strength $\lambda_k$ for block $k$. Write $x$ for the vector of block assignments.
+
+$$
+\Pr(i\text{ beats }j\mid x,\lambda,\text{they play})
+=\frac{\lambda_{x_i}}{\lambda_{x_i}+\lambda_{x_j}}.
+$$
+
+A single block strength explains the comparisons of all players in that block.
+
+## Choose a partition prior
+
+```{r prior-setup}
+n_players <- atp_data$n_items
+
+gned_prior <- gnedin_prior(gnedin_hyper = 0.7)
+dp_prior <- dirichlet_process_prior(concentration = 1)
+```
+
+Each prior assigns probabilities to partitions of the 40 players into blocks. We use the Gnedin prior for the fit.
+
+## Compare the priors on the number of blocks
+
+```{r prior-K}
+gned_mean <- prior_mean_K(n_players, gned_prior)
+gned_sd <- sqrt(prior_variance_K(n_players, gned_prior))
+print(c(mean = gned_mean, sd = gned_sd))
+```
+
+```{r prior-K-dp}
+dp_mean <- prior_mean_K(n_players, dp_prior)
+dp_sd <- sqrt(prior_variance_K(n_players, dp_prior))
+print(c(mean = dp_mean, sd = dp_sd))
+```
+
+Change one hyperparameter. How do the prior mean and standard deviation of $K$ change?
+
+## Prior distributions of the number of blocks
+
+```{r prior-K-histogram}
+#| echo: false
+#| fig-width: 9.8
+#| fig-height: 4.5
+prior_counts <- tibble(
+  Gnedin = prior_sample_K(n_players, gned_prior, draws = 20000, seed = 21),
+  `Dirichlet process` = prior_sample_K(n_players, dp_prior, draws = 20000, seed = 22)
+) |>
+  pivot_longer(everything(), names_to = "prior", values_to = "K") |>
+  mutate(prior = factor(prior, levels = c("Gnedin", "Dirichlet process"))) |>
+  count(prior, K) |>
+  group_by(prior) |>
+  mutate(probability = n / sum(n)) |>
+  ungroup()
+
+prior_means <- data.frame(
+  prior = factor(c("Gnedin", "Dirichlet process"), levels = levels(prior_counts$prior)),
+  expected = c(gned_mean, dp_mean)
+)
+
+ggplot(prior_counts, aes(x = K, y = probability, fill = prior)) +
+  geom_col(width = 0.9, show.legend = FALSE) +
+  geom_vline(data = prior_means, aes(xintercept = expected),
+             colour = "grey20", linetype = "dashed", linewidth = 0.8) +
+  facet_wrap(vars(prior), nrow = 1) +
+  scale_x_continuous(breaks = c(1, 10, 20, 30, 40), limits = c(0, 41)) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(values = c("Gnedin" = "#0072B2", "Dirichlet process" = "#009E73")) +
+  labs(x = "Number of occupied blocks, K", y = "Prior probability") +
+  theme_minimal(base_size = 14) +
+  theme(panel.grid.minor = element_blank())
+```
+
+::: {.reading}
+20,000 simulations per prior for 40 players. Each dashed line marks the exact prior mean of $K$.
+:::
+
+## Fit BT-SBM to the same ATP matches as session 1
+
+```{r fit-sbm}
+sbm_model <- bt_sbm_model(
+  shape_lambda = 3,
+  item_clustering = gned_prior
+)
+sbm_fit <- fit_model(atp_data, sbm_model,
+  mcmc_control(iter = 8000, burnin = 4000, seed = 12))
+```
+
+
+## Posterior distribution for the number of occupied blocks
+
+```{r K-table}
+#| echo: false
+#| fig-width: 8.5
+#| fig-height: 4.2
+k_mass <- posterior_K_table(sbm_fit)
+k_mode <- k_mass[which.max(k_mass$probability), ]
+ggplot(k_mass, aes(K, probability)) +
+  geom_col(fill = "#0072B2", width = 0.8) +
+  scale_x_continuous(breaks = c(1:6, seq(10, n_players, by = 5))) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(x = "Number of occupied blocks, K", y = "Posterior probability") +
+  theme_minimal(base_size = 15) +
+  theme(panel.grid.minor = element_blank())
+```
+
+::: {.reading}
+The posterior mode is `r k_mode$K` blocks, with probability `r scales::percent(k_mode$probability, accuracy = 0.1)`. The posterior mean is `r round(sum(k_mass$K * k_mass$probability), 2)` blocks.
+:::
+
+## One estimate of the blocks {.nostretch}
+
+```{r x-hat}
+set.seed(200)
+x_hat <- partition_point_estimate(sbm_fit)
+table(x_hat)
+```
+
+```{r ordered-adjacency}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 6
+#| out-width: 660px
+plot(sbm_fit, format = "adjacency", z_hat = x_hat,
+     labels = atp_data$item_labels, clean_display_labels = FALSE) +
+  labs(x = NULL, y = NULL) +
+  theme(aspect.ratio = 1, legend.position = "bottom", legend.box = "horizontal")
+```
+
+::: notes
+The code stores the estimated partition $\widehat x$ in `x_hat` and passes it through the package argument `z_hat`.
+:::
+
+
+## Normalising BT–SBM block strengths
+
+**1. Normalise.** Divide by the geometric mean across the $K^{(t)}$ occupied blocks.
+
+$$
+\widetilde\lambda_k^{(t)}=
+\frac{\lambda_k^{(t)}}{\left(\prod_{j=1}^{K^{(t)}}\lambda_j^{(t)}\right)^{1/K^{(t)}}},
+\qquad k=1,\ldots,K^{(t)}.
+$$
+
+**2. Restore the scale.** Multiply every occupied block strength on the normalised scale by the same Gamma draw.
+
+$$
+\Lambda^{(t)} \mid \widetilde{\boldsymbol\lambda}^{(t)}, K^{(t)}
+\sim \mathrm{Gamma}\!\left(K^{(t)}a,\ b\sum_{j=1}^{K^{(t)}}\widetilde\lambda_j^{(t)}\right),
+\qquad
+\lambda_k^{(t)} \leftarrow \Lambda^{(t)}\widetilde\lambda_k^{(t)}.
+$$
+
+The sampler saves both scales. Player $i$ inherits the strength of block $x_i^{(t)}$ in each draw.
+
+::: notes
+The Gamma distribution uses shape and rate. The sampler divides by the geometric mean of the occupied block strengths, draws the new total from $\mathrm{Gamma}(K^{(t)}a,b)$, and divides it by the sum of the normalised strengths to obtain the multiplier. Each occupied block contributes once to the geometric mean, regardless of its size.
+
+Use `posterior_strength(sbm_fit, scale = "geometric")` or `posterior_strength(sbm_fit, scale = "raw")` for player draws. For block draws, use `sbm_fit$draws$normalised_block_strength` or `sbm_fit$draws$latent_strength`.
+:::
+
+## Posterior relative strengths of individual players {.nostretch}
+
+```{r sbm-player-strengths}
+#| echo: false
+#| fig-width: 10.2
+#| fig-height: 6.3
+#| out-width: 880px
+sbm_strengths <- strength_summary(sbm_fit, scale = "geometric") |>
+  mutate(player = factor(item, levels = item))
+
+ggplot(sbm_strengths, aes(player, mean)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.18) +
+  geom_point(colour = "#0072B2", size = 1.8) +
+  labs(x = NULL,
+       y = expression("Normalised player strength " * bgroup("(", tilde(lambda)[x[i]], ")"))) +
+  theme_minimal(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 60, hjust = 1, size = 9),
+        axis.title.y = element_text(size = 17, margin = margin(r = 8)),
+        panel.grid.major.x = element_blank())
+```
+
+::: {.reading}
+Points and bars show posterior means and 90% credible intervals of $\widetilde\lambda_{x_i}$ for all 40 players. The dashed line at 1 marks the geometric mean across occupied blocks in each draw.
+:::
+
+## Who is stronger than whom? · BT–SBM
+
+Compare the normalised strengths of the two players’ blocks in each draw. Dividing by the same geometric mean preserves the comparison.
+
+$$
+\Pr(\widetilde\lambda_{x_i} > \widetilde\lambda_{x_j}\mid W,N)
+$$
+
+```{r sbm-prob-stronger}
+#| eval: false
+plot_prob_stronger(sbm_fit, show_values = FALSE) +
+  labs(title = NULL, subtitle = NULL) +
+  guides(fill = guide_colourbar(title = expression(Pr(tilde(lambda)[x[i]] > tilde(lambda)[x[j]] ~ "|" ~ W * "," ~ N)))) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 8),
+        axis.text.y = element_text(size = 8))
+```
+
+## Pairwise strength probabilities · BT–SBM
+
+```{r sbm-prob-stronger-run}
+#| ref.label: "sbm-prob-stronger"
+#| echo: false
+#| fig-width: 9.4
+#| fig-height: 6.3
+```
+
+::: {.reading}
+Read the row as player $i$ and the column as player $j$. A draw in which both players share a block contributes to neither direction of the strict comparison.
+:::
+
+
+## Posterior co-clustering probabilities · BT–SBM
+
+```{r sbm-co-clustering}
+#| echo: false
+#| fig-width: 9.4
+#| fig-height: 6.3
+set.seed(200)  # Match the block estimate shown earlier.
+plot_posterior_similarity(sbm_fit, show_values = FALSE) +
+  labs(title = NULL, subtitle = NULL) +
+  guides(fill = guide_colourbar(title = expression(Pr(x[i] == x[j] ~ "|" ~ W * "," ~ N)))) +
+  theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5, size = 8),
+        axis.text.y = element_text(size = 8))
+```
+
+::: {.reading}
+Each cell is $\Pr(x_i=x_j\mid W,N)$, estimated from all retained draws. The outlines show the estimated partition.
+:::
+
+## Membership probabilities given $K=3$
+
+```{r assign-K4}
+#| echo: false
+#| fig-width: 8.6
+#| fig-height: 4.8
+plot_assignment_probabilities(sbm_fit, k_show = 3,
+  order_ids = head(bt_strength$item, 40), labels = atp_data$item_labels,
+  clean_display_labels = FALSE, show_values = TRUE) +
+  labs(title = NULL, subtitle = NULL) +
+  guides(fill = guide_colourbar(title = expression(Pr(x[i] == k ~ "|" ~ W * "," ~ N * "," ~ K == 3))))
+```
+
+::: {.reading}
+Block labels are ordered by decreasing strength within each draw.
+:::
+
+
+
+## Membership probabilities given $K=4$
+
+```{r assign-K5}
+#| echo: false
+#| fig-width: 8.6
+#| fig-height: 4.8
+plot_assignment_probabilities(sbm_fit, k_show = 4,
+  order_ids = head(bt_strength$item, 40), labels = atp_data$item_labels,
+  clean_display_labels = FALSE, show_values = TRUE) +
+  labs(title = NULL, subtitle = NULL) +
+  guides(fill = guide_colourbar(title = expression(Pr(x[i] == k ~ "|" ~ W * "," ~ N * "," ~ K == 4))))
+```
+
+::: {.reading}
+Block labels are ordered by decreasing strength within each draw.
+:::
+
+
+
+## Posterior midranks
+
+```{r sbm-ranks}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 4.6
+plot_rank_intervals(sbm_fit, max_players = 40) +
+  scale_x_continuous(breaks = c(1,2,3,4, seq(5, 40, by = 5))) +
+  labs(x = "Posterior midrank among all players (1 = strongest)") +
+  theme(axis.text.x = element_text(angle = 0))
+```
+
+
+# R Session 3 · Plackett–Luce
+
+## Sushi preferences from a real survey
+
+Kamishima’s survey recorded complete rankings of 10 sushi types from 5,000 assessors. We take a reproducible random sample of 250 assessors and keep their first five choices for this R code session.
+
+```{r pl-data}
+sushi_ranks <- BayesMallows::sushi_rankings
+set.seed(3)
+selected <- sample.int(nrow(sushi_ranks), 250)
+ordered_items <- t(apply(sushi_ranks[selected, ], 1, order))
+
+sushi <- as_rankings(ordered_items[, 1:5],
+  item_count = ncol(sushi_ranks), item_labels = colnames(sushi_ranks))
+positions <- as_tibble(sushi)
+```
+
+[Kamishima (2003), sushi data in BayesMallows](https://search.r-project.org/CRAN/refmans/BayesMallows/html/sushi_rankings.html)
+
+
+## Which items tend to rank highly?
+
+```{r pl-positions}
+#| fig-width: 9
+#| fig-height: 4.6
+plot(sushi, format = "positions")
+```
+
+
+## A first choice and a top-five appearance
+
+```{r pl-explore}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 4.5
+choice_rates <- positions |>
+  group_by(item) |>
+  dplyr::summarise(
+    `Ranked first` = sum(position == 1) / sushi$n_rankings,
+    `In the top five` = n() / sushi$n_rankings,
+    .groups = "drop"
+  ) |>
+  mutate(item = reorder(item, `Ranked first`)) |>
+  pivot_longer(-item, names_to = "event", values_to = "proportion")
+
+ggplot(choice_rates, aes(proportion, item, colour = event)) +
+  geom_line(aes(group = item), colour = "grey75") +
+  geom_point(size = 3) +
+  scale_colour_manual(values = c("Ranked first" = "#0072B2", "In the top five" = "#D55E00")) +
+  scale_x_continuous(labels = scales::label_percent()) +
+  labs(x = "Percentage of assessors", y = NULL, colour = NULL) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "top")
+```
+
+
+## Fit the standard Plackett–Luce model
+
+
+```{r pl-fit}
+pl_spec <- pl_model(shape_lambda = 2,
+                    identifiability = pl_identifiability("sum"))
+pl_fit <- fit_model(sushi, pl_spec,
+                    mcmc_control(iter = 2000, burnin = 1000, seed = 4))
+```
+
+
+
+## Inspect the fitted model
+
+The table summarises the stored first-choice probabilities.
+
+```{r pl-summary}
+#| class-output: compact-output
+print(summary(pl_fit, scale = "raw"))
+```
+
+::: notes
+The summary uses the strengths stored for reporting. Here `pl_identifiability("sum")` makes those draws sum to one. The sampler also retains the refreshed strengths.
+:::
+
+## Normalising Plackett–Luce strengths
+
+**1. Normalise.** Divide by the geometric mean across all $n$ items.
+
+$$
+\widetilde\lambda_i^{(t)}=
+\frac{\lambda_i^{(t)}}{\left(\prod_{j=1}^{n}\lambda_j^{(t)}\right)^{1/n}},
+\quad i=1,\ldots,n.
+$$
+
+**2. Restore the scale.** Multiply every normalised strength by the same Gamma draw.
+
+$$
+\Lambda^{(t)} \mid \widetilde{\boldsymbol\lambda}^{(t)}
+\sim \mathrm{Gamma}\!\left(na,\ b\sum_{j=1}^{n}\widetilde\lambda_j^{(t)}\right),
+\qquad
+\lambda_i^{(t)} \leftarrow \Lambda^{(t)}\widetilde\lambda_i^{(t)}.
+$$
+
+The sampler uses the refreshed strengths in the next iteration. It reports shares that sum to 1, giving the first-choice probabilities when all items are available.
+
+::: notes
+The Gamma parameters are shape and rate. The code first normalises geometrically, draws the new total $T^{(t)}\sim\mathrm{Gamma}(na,b)$, and uses $T^{(t)}/\sum_j\widetilde\lambda_j^{(t)}$ as the multiplier. The common-rate Gamma priors make the total independent of the shares, and the PL likelihood depends only on the shares. If waiting times are saved, they are multiplied by the old total divided by the new total.
+
+Recover the refreshed totals with `rowSums(pl_fit$draws$latent_strength)`. Use `posterior_strength(pl_fit, scale = "share")` for the shares and `pl_fit$draws$latent_strength` for the refreshed strengths. For this fit, `scale = "raw"` in `posterior_strength()` returns the stored reporting strengths, which already sum to one.
+
+At rank $r$ for assessor $m$, divide the chosen item's share by $\sum_{j\in\mathcal R_{mr}}p_j^{(t)}$, where $\mathcal R_{mr}$ is the set of remaining items. The common scale cancels from this ratio.
+:::
+
+## Posterior normalised Plackett–Luce strengths {.nostretch}
+
+```{r pl-strength}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 4.7
+#| out-width: 880px
+pl_strength <- strength_summary(pl_fit, scale = "geometric") |>
+  mutate(item = factor(item, levels = item))
+
+ggplot(pl_strength, aes(item, mean)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_errorbar(aes(ymin = lower, ymax = upper), width = 0.18) +
+  geom_point(colour = "#0072B2", size = 2.5) +
+  labs(x = NULL,
+       y = expression("Normalised item strength " * bgroup("(", tilde(lambda)[i], ")"))) +
+  theme_minimal(base_size = 14) +
+  theme(axis.text.x = element_text(angle = 40, hjust = 1),
+        axis.title.y = element_text(margin = margin(r = 8)),
+        panel.grid.major.x = element_blank())
+```
+
+::: {.reading}
+Points and bars show posterior means and 90% credible intervals for all sushi items. The dashed line at 1 marks the geometric mean across items in each draw.
+:::
+
+## Posterior Plackett–Luce first-choice probabilities
+
+```{r pl-first-choice}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 4.7
+shares <- posterior_strength(pl_fit, scale = "share")
+first_observed <- tabulate(sushi$rankings[, 1], nbins = sushi$n_items) / sushi$n_rankings
+first_choice <- tibble(
+  item = sushi$item_labels,
+  predicted = colMeans(shares),
+  lower = apply(shares, 2, quantile, 0.05),
+  upper = apply(shares, 2, quantile, 0.95),
+  observed = first_observed
+)
+
+ggplot(first_choice, aes(predicted, reorder(item, predicted))) +
+  geom_errorbar(aes(xmin = lower, xmax = upper), width = 0) +
+  geom_point(aes(colour = "Fitted probability"), size = 3) +
+  geom_point(aes(x = observed, colour = "Observed proportion"), shape = 4,
+             size = 3, stroke = 1.2) +
+  scale_colour_manual(values = c("Fitted probability" = "#0072B2",
+                                  "Observed proportion" = "#D55E00")) +
+  scale_x_continuous(labels = scales::label_percent()) +
+  labs(x = expression("First-choice probability " * bgroup("(", p[i], ")")),
+       y = NULL, colour = NULL) +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "top")
+```
+
+::: {.reading}
+Points and bars show posterior means and 90% credible intervals of $p_i$. Crosses show observed first-choice proportions among the 250 assessors.
+:::
+
+## Other Plackett–Luce models in RBBayes
+
+The [posterior predictive check in the appendix](#pl-predictive-check) asks whether one shared strength vector reproduces the variation in tuna choices across assessors.
+
+| Constructor | What is clustered? | How strengths vary |
+|:--|:--|:--|
+| `pl_mixture_model()` | Rankings | Each group of rankings has its own vector of item strengths. |
+| `pl_lbm_model()` | Rankings and items | Each ranking group has one strength per item block. |
+
+Pass either model to `fit_model(sushi, model, control)`. Use `plot_posterior_similarity(fit, target = "ranking")` to see how often pairs of rankings share a group. For the PL-LBM, use `target = "item"` to inspect the item blocks.
+
+
+
+# Appendix
+
+## PL posterior predictive check for tuna counts {#pl-predictive-check}
+
+Let $C_m$ be the number of tuna items among assessor $m$’s top five. Compare its variance across assessors with replicated datasets from the fitted model.
+
+```{r pl-profile-counts}
+#| include: false
+tuna_items <- c("tuna", "fatty tuna", "tuna roll")
+profile_counts <- positions |>
+  group_by(ranking) |>
+  dplyr::summarise(count = sum(item %in% tuna_items), .groups = "drop")
+```
+
+```{r pl-predictive}
+#| include: false
+set.seed(400)
+tuna_ids <- match(tuna_items, sushi$item_labels)
+replicated_variance <- replicate(300, {
+  choice_weights <- shares[sample.int(nrow(shares), 1), ]
+  counts <- replicate(sushi$n_rankings, {
+    ranking <- sample.int(sushi$n_items, sushi$rank_length, prob = choice_weights)
+    sum(ranking %in% tuna_ids)
+  })
+  var(counts)
+})
+observed_variance <- var(profile_counts$count)
+```
+
+```{r pl-predictive-plot}
+#| echo: false
+#| fig-width: 9
+#| fig-height: 3.8
+ggplot(tibble(variance = replicated_variance), aes(variance)) +
+  geom_histogram(bins = 25, fill = "#0072B2", colour = "white") +
+  geom_vline(xintercept = observed_variance, colour = "#D55E00", linewidth = 1) +
+  labs(x = "Variance of top-five tuna counts", y = "Replicated datasets") +
+  theme_minimal(base_size = 14)
+```
+
+
+
+::: notes
+For each replicated dataset, draw one vector of strengths from the posterior, generate 250 top-five rankings and recompute the variance. The result points to a feature the shared profile misses. It leaves the number and composition of assessor groups open.
+:::
+
+## Simulating a win-count matrix
+
+```{r simulate}
+W_sim <- simulate_data(
+  model = "bt", latent_strength = c(4, 2, 1),
+  item_labels = c("Rowan", "Ellis", "Frankie"),
+  matches_per_pair = 10, seed = 101, format = "matrix"
+)
+W_sim
+```
+
+Rows give winners and columns give losers. This example fixes the match counts and simulates the outcomes. In the ATP data we observe $W$ and $N$.
+
+## Effective sample size with coda
+
+```{r bt-coda}
+#| eval: !expr has_coda
+top_players <- head(bt_strength$item, 4)
+chain <- coda::as.mcmc(bt_draws[, top_players, drop = FALSE])
+round(coda::effectiveSize(chain))
+```
+
+::: {.reading}
+Effective sample sizes for $\widetilde\lambda_i$ out of `r nrow(bt_draws)` retained draws. The [interval plots](#appendix-bayesplot) use the same scale.
+:::
+
+## A second, independent chain
+
+::: {.chunk-tag}
+Chunk `bt-two-chains`
+:::
+
+```{r bt-two-chains}
+#| eval: !expr has_coda
+#| class-output: compact-output
+bt_fit2 <- fit_model(atp_data, bt_fit$model,
+                     mcmc_control(iter = 8000, burnin = 4000, seed = 112))
+bt_draws2 <- posterior_strength(bt_fit2, scale = "geometric")
+colnames(bt_draws2) <- atp_data$item_labels
+chains <- coda::mcmc.list(chain, coda::as.mcmc(bt_draws2[, top_players, drop = FALSE]))
+coda::gelman.diag(chains, autoburnin = FALSE, multivariate = FALSE)
+```
+
+The potential scale reduction factors compare the normalised strengths across chains. `autoburnin = FALSE` keeps all retained draws. `multivariate = FALSE` reports a separate diagnostic for each player.
+
+## MCMC run settings
+
+The `burnin` argument sets how many initial iterations are discarded.
+
+```{r run-settings}
+#| echo: false
+fits <- list(BT = bt_fit, BT_SBM = sbm_fit, PL = pl_fit)
+if (has_coda) fits <- append(fits, list(BT_2 = bt_fit2), after = 1)
+run_settings <- bind_rows(lapply(names(fits), function(name) { # One row per main fit.
+  fit <- fits[[name]]
+  tibble(model = name, iterations = fit$control$iter, burn_in = fit$control$burnin,
+         retained = nrow(as.matrix(fit)), seed = fit$control$seed)
+}))
+knitr::kable(run_settings)
+```
+
+Short teaching runs: longer, independently checked chains are needed for substantive inference.
+
+## Intervals with bayesplot {#appendix-bayesplot}
+
+::: {.chunk-tag}
+Chunk `bt-bayesplot`
+:::
+
+```{r bt-bayesplot}
+#| eval: false
+top_players <- head(bt_strength$item, 4)
+bayesplot::mcmc_intervals(bt_draws, pars = top_players,
+                        prob = 0.5, prob_outer = 0.95) +
+  labs(x = expression("Normalised player strength " * bgroup("(", tilde(lambda)[i], ")")))
+```
+
+## Intervals with bayesplot — result
+
+```{r bt-bayesplot-run}
+#| ref.label: "bt-bayesplot"
+#| echo: false
+#| eval: !expr has_bayesplot
+#| fig-width: 6.6
+#| fig-height: 4.5
+```
+
+## Reproducibility
+
+Rendered with RBBayes `r as.character(packageVersion("RBBayes"))` and R `r getRversion()`.
+Partition search: `r if (requireNamespace("salso", quietly = TRUE)) paste("salso", packageVersion("salso")) else "built-in candidate search"`.
+
+The tutorial records full session information. Match versions and optional packages when comparing numerical results.
