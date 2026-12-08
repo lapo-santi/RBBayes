@@ -117,7 +117,7 @@ ggplot(atp_players, aes(last_rank, win_rate)) +
   scale_radius(limits = c(0, max(atp_players$matches)), range = c(0, 7)) +
   scale_x_log10(breaks = c(1, 2, 5, 10, 20, 40)) +
   scale_y_continuous(labels = scales::label_percent()) +
-  labs(x = "Last observed ATP ranking in 2017 (log scale)",
+  labs(x = "Latest observed ATP ranking in 2017 (log scale)",
        y = "Win rate", size = "Matches") +
   theme_minimal(base_size = 15)
 ```
@@ -180,32 +180,6 @@ print(bt_summary)
 Check the number of matches and retained draws first. The strength estimates follow the normalisation slide.
 :::
 
-## Normalising Bradley–Terry strengths
-
-**1. Normalise.** Divide each strength by the geometric mean across all $n$ players.
-
-$$
-\widetilde\lambda_i^{(t)}=
-\frac{\lambda_i^{(t)}}{\left(\prod_{j=1}^{n}\lambda_j^{(t)}\right)^{1/n}},
-\qquad i=1,\ldots,n.
-$$
-
-**2. Restore the scale.** Multiply every normalised strength by the same Gamma draw.
-
-$$
-\Lambda^{(t)} \mid \widetilde{\boldsymbol\lambda}^{(t)}
-\sim \mathrm{Gamma}\!\left(na,\ b\sum_{j=1}^{n}\widetilde\lambda_j^{(t)}\right),
-\qquad
-\lambda_i^{(t)} \leftarrow \Lambda^{(t)}\widetilde\lambda_i^{(t)}.
-$$
-
-The sampler saves both scales. The normalised strengths have geometric mean 1 in each retained draw. Both scales give the same win probabilities.
-
-::: notes
-The Gamma distribution uses shape and rate. In each iteration, the code first normalises by the geometric mean, then draws the total strength $T^{(t)} \sim \mathrm{Gamma}(na,b)$. It sets the multiplier to $T^{(t)}/\sum_j\widetilde\lambda_j^{(t)}$ and uses the refreshed strengths in the next iteration. This gives the same update as multiplying the strength shares by the new total.
-
-Use `posterior_strength(bt_fit, scale = "geometric")` for normalised player draws and `posterior_strength(bt_fit, scale = "raw")` for refreshed draws. The low-level sampler returns these as `lambda_normalised_samples` and `lambda_samples`.
-:::
 
 ## Posterior normalised Bradley–Terry strengths {.nostretch}
 
@@ -314,7 +288,7 @@ All 40 players appear on both axes. Read the row as player $i$ and the column as
 
 ## Players can share a strength
 
-Player $i$ belongs to block $x_i$. There are $K$ occupied blocks, with strength $\lambda_k$ for block $k$. Write $x$ for the vector of block assignments.
+Player $i$ belongs to block $x_i \in \{1,...,K\}$. For example, $x_i = 1$ means player $i$ belongs to block 1, $x_i = 2$, they belong to block 2 and so on. There are $K$ occupied blocks, with strength $\lambda_k$ for block $k$. Write $x$ for the vector of block assignments.
 
 $$
 \Pr(i\text{ beats }j\mid x,\lambda,\text{they play})
@@ -446,32 +420,6 @@ The code stores the estimated partition $\widehat x$ in `x_hat` and passes it th
 :::
 
 
-## Normalising BT–SBM block strengths
-
-**1. Normalise.** Divide by the geometric mean across the $K^{(t)}$ occupied blocks.
-
-$$
-\widetilde\lambda_k^{(t)}=
-\frac{\lambda_k^{(t)}}{\left(\prod_{j=1}^{K^{(t)}}\lambda_j^{(t)}\right)^{1/K^{(t)}}},
-\qquad k=1,\ldots,K^{(t)}.
-$$
-
-**2. Restore the scale.** Multiply every occupied block strength on the normalised scale by the same Gamma draw.
-
-$$
-\Lambda^{(t)} \mid \widetilde{\boldsymbol\lambda}^{(t)}, K^{(t)}
-\sim \mathrm{Gamma}\!\left(K^{(t)}a,\ b\sum_{j=1}^{K^{(t)}}\widetilde\lambda_j^{(t)}\right),
-\qquad
-\lambda_k^{(t)} \leftarrow \Lambda^{(t)}\widetilde\lambda_k^{(t)}.
-$$
-
-The sampler saves both scales. Player $i$ inherits the strength of block $x_i^{(t)}$ in each draw.
-
-::: notes
-The Gamma distribution uses shape and rate. The sampler divides by the geometric mean of the occupied block strengths, draws the new total from $\mathrm{Gamma}(K^{(t)}a,b)$, and divides it by the sum of the normalised strengths to obtain the multiplier. Each occupied block contributes once to the geometric mean, regardless of its size.
-
-Use `posterior_strength(sbm_fit, scale = "geometric")` or `posterior_strength(sbm_fit, scale = "raw")` for player draws. For block draws, use `sbm_fit$draws$normalised_block_strength` or `sbm_fit$draws$latent_strength`.
-:::
 
 ## Posterior relative strengths of individual players {.nostretch}
 
@@ -680,34 +628,6 @@ print(summary(pl_fit, scale = "raw"))
 The summary uses the strengths stored for reporting. Here `pl_identifiability("sum")` makes those draws sum to one. The sampler also retains the refreshed strengths.
 :::
 
-## Normalising Plackett–Luce strengths
-
-**1. Normalise.** Divide by the geometric mean across all $n$ items.
-
-$$
-\widetilde\lambda_i^{(t)}=
-\frac{\lambda_i^{(t)}}{\left(\prod_{j=1}^{n}\lambda_j^{(t)}\right)^{1/n}},
-\quad i=1,\ldots,n.
-$$
-
-**2. Restore the scale.** Multiply every normalised strength by the same Gamma draw.
-
-$$
-\Lambda^{(t)} \mid \widetilde{\boldsymbol\lambda}^{(t)}
-\sim \mathrm{Gamma}\!\left(na,\ b\sum_{j=1}^{n}\widetilde\lambda_j^{(t)}\right),
-\qquad
-\lambda_i^{(t)} \leftarrow \Lambda^{(t)}\widetilde\lambda_i^{(t)}.
-$$
-
-The sampler uses the refreshed strengths in the next iteration. It reports shares that sum to 1, giving the first-choice probabilities when all items are available.
-
-::: notes
-The Gamma parameters are shape and rate. The code first normalises geometrically, draws the new total $T^{(t)}\sim\mathrm{Gamma}(na,b)$, and uses $T^{(t)}/\sum_j\widetilde\lambda_j^{(t)}$ as the multiplier. The common-rate Gamma priors make the total independent of the shares, and the PL likelihood depends only on the shares. If waiting times are saved, they are multiplied by the old total divided by the new total.
-
-Recover the refreshed totals with `rowSums(pl_fit$draws$latent_strength)`. Use `posterior_strength(pl_fit, scale = "share")` for the shares and `pl_fit$draws$latent_strength` for the refreshed strengths. For this fit, `scale = "raw"` in `posterior_strength()` returns the stored reporting strengths, which already sum to one.
-
-At rank $r$ for assessor $m$, divide the chosen item's share by $\sum_{j\in\mathcal R_{mr}}p_j^{(t)}$, where $\mathcal R_{mr}$ is the set of remaining items. The common scale cancels from this ratio.
-:::
 
 ## Posterior normalised Plackett–Luce strengths {.nostretch}
 
