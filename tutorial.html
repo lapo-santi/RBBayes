@@ -48,89 +48,14 @@
 
 <div id="tutorial" class="section level1">
 
-<p>Follow the RBBayes practicals for Bradley–Terry comparisons, shared-strength BT–SBM models and Plackett–Luce rankings. Start with the setup below, then run the examples in order alongside the presentation.</p>
+<p>The RBBayes code-along covers Bradley–Terry, BT–SBM and Plackett–Luce models.</p>
 <div class="mb-3">
-<p><a class="btn btn-primary me-2 mb-2" href="tutorial/RBBayes-tutorial.zip" download>Download course files</a> <a class="btn btn-outline-primary mb-2" href="tutorial/RBBayes-tutorial.html">Read the worked tutorial</a></p>
+<p><a class="btn btn-primary me-2 mb-2" href="tutorial/RBBayes-presentation-source.zip" download>Presentation source</a> <a class="btn btn-outline-primary mb-2" href="tutorial/BTSBM-presentation.html" download>Compiled HTML</a></p>
 </div>
-<p>The ZIP contains an RStudio Project, the editable tutorial, a plain R script and a setup script. The practicals use ATP matches from RBBayes and observed sushi rankings from BayesMallows. The setup script installs both packages.</p>
-<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th align="left">File</th>
-<th align="left">Use it for</th>
-</tr></thead><tbody><tr><td align="left"><a href="tutorial/RBBayes-tutorial.Rmd" download="RBBayes-tutorial.Rmd">R Markdown tutorial</a></td>
-<td align="left">Read explanations and run the labelled chunks in RStudio.</td>
-</tr><tr><td align="left"><a href="tutorial/RBBayes-tutorial.R" download="RBBayes-tutorial.R">Plain R script</a></td>
-<td align="left">Run the same analysis without R Markdown.</td>
-</tr><tr><td align="left"><a href="tutorial/RBBayes-tutorial.html">Worked HTML</a></td>
-<td align="left">Read all the code, figures and output in a browser.</td>
-</tr><tr><td align="left"><a href="tutorial/install-packages.R" download="install-packages.R">Setup script</a></td>
-<td align="left">Install the packages before class.</td>
-</tr></tbody></table><div class="section level2">
-<h2 id="id_1-install-r-and-rstudio">1. Install R and RStudio<a class="anchor" aria-label="anchor" href="#id_1-install-r-and-rstudio"></a></h2>
-<p>Install <a href="https://cloud.r-project.org/" class="external-link">R from CRAN</a> first; RBBayes requires R 4.3 or later. Then install <a href="https://docs.posit.co/ide/user/download.html" class="external-link">RStudio Desktop</a>. R runs the analysis; RStudio provides the editor, Console, plots and project tools.</p>
-<p>If both are already installed, open RStudio and check the R version in its <strong>Console</strong>:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">R.version.string</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="id_2-open-a-project-and-check-the-working-directory">2. Open a project and check the working directory<a class="anchor" aria-label="anchor" href="#id_2-open-a-project-and-check-the-working-directory"></a></h2>
-<ol style="list-style-type: decimal"><li>Download the <strong>course files ZIP</strong> above and extract it. Move the extracted <code>RBBayes-tutorial</code> folder somewhere convenient, such as Documents.</li>
-<li>Open <code>RBBayes-tutorial.Rproj</code> from that folder in RStudio.</li>
-<li>In the RStudio Console, run:</li>
-</ol><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd()</a></code> should end in <code>RBBayes-tutorial</code>. The file list should include <code>RBBayes-tutorial.Rmd</code>, <code>RBBayes-tutorial.R</code> and <code>install-packages.R</code>. An <a href="https://docs.posit.co/ide/user/ide/guide/code/projects.html" class="external-link">RStudio Project sets the working directory to its own folder</a>, so paths in the examples refer to this project rather than the Downloads folder.</p>
-<div class="section level3">
-<h3 id="if-you-downloaded-individual-files">If you downloaded individual files<a class="anchor" aria-label="anchor" href="#if-you-downloaded-individual-files"></a></h3>
-<p>Put them together in one folder. In RStudio select <strong>File → New Project → Existing Directory</strong>, browse to that folder and choose <strong>Create Project</strong>. Open the resulting <code>.Rproj</code> file when you return to the practicals.</p>
-</div>
-<div class="section level3">
-<h3 id="if-you-are-working-without-an-rstudio-project">If you are working without an RStudio Project<a class="anchor" aria-label="anchor" href="#if-you-are-working-without-an-rstudio-project"></a></h3>
-<p>Set the working directory explicitly to the folder containing your downloaded files. For example, this creates a tutorial folder under your home directory:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tutorial_dir</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/path.expand.html" class="external-link">path.expand</a></span><span class="op">(</span><span class="st">"~"</span><span class="op">)</span>, <span class="st">"RBBayes-tutorial"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">tutorial_dir</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">setwd</a></span><span class="op">(</span><span class="va">tutorial_dir</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Move the downloaded <code>.Rmd</code> and <code>.R</code> files into the folder printed by <code><a href="https://rdrr.io/r/base/getwd.html" class="external-link">getwd()</a></code>. Alternatively, use <code>setwd("/the/actual/path/to/your/tutorial-folder")</code>, replacing the example path with your own. On Windows, forward slashes work in R paths, for example <code>"C:/Users/your-name/Documents/RBBayes-tutorial"</code>.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="id_3-install-the-r-packages">3. Install the R packages<a class="anchor" aria-label="anchor" href="#id_3-install-the-r-packages"></a></h2>
-<p>For the workshop, install RBBayes from GitHub. Install the <a href="#developer-build-from-source">build tools</a> for your operating system, then run these two lines once in the <strong>RStudio Console</strong>. The same commands are in <code>install-packages.R</code>.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"remotes"</span>, <span class="st">"BayesMallows"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"lapo-santi/RBBayes"</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span></code></pre></div>
-<p>Restart R if you updated an already loaded copy of RBBayes.</p>
-<p>For the diagnostic and partition-search sections used in class, also run:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Optional packages for diagnostics and partition search.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"coda"</span>, <span class="st">"bayesplot"</span>, <span class="st">"salso"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><code>coda</code> provides MCMC diagnostics, <code>bayesplot</code> provides posterior plots, and <code>salso</code> supplies the partition search. They are optional: the tutorial skips unavailable diagnostic sections and uses a built-in partition search when <code>salso</code> is absent. Match the packages used in class for matching results.</p>
-<p>Check that the installed package has the teaching interface:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/lapo-santi/RBBayes" class="external-link">RBBayes</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/packageDescription.html" class="external-link">packageVersion</a></span><span class="op">(</span><span class="st">"RBBayes"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"simulate_data"</span>, <span class="st">"summarise"</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span></span>
-<span>              <span class="fu"><a href="https://rdrr.io/r/base/ns-reflect.html" class="external-link">getNamespaceExports</a></span><span class="op">(</span><span class="st">"RBBayes"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="developer-build-from-source">Build tools for GitHub installation<a class="anchor" aria-label="anchor" href="#developer-build-from-source"></a></h2>
-<p>The GitHub installation compiles the C++ code on your computer.</p>
-<ul><li>
-<strong>macOS.</strong> Run <code>xcode-select --install</code> in Terminal. Apple’s standalone <a href="https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/" class="external-link">Command Line Tools</a> provide the compiler and SDK.</li>
-<li>
-<strong>Windows.</strong> Install the <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools version for your R release</a>, then restart RStudio.</li>
-<li>
-<strong>Linux.</strong> Install the C/C++ build tools and R development headers. On Debian and Ubuntu these are available through <code>build-essential</code> and <code>r-base-dev</code>.</li>
-</ul><div class="section level3">
-<h3 id="editing-the-c-code">Editing the C++ code<a class="anchor" aria-label="anchor" href="#editing-the-c-code"></a></h3>
-<p>To edit the C++ code, clone the repository, edit <code>src/</code>, and rebuild from the repository root with <code>remotes::install_local(".", upgrade = "never")</code>.</p>
-</div>
-</div>
+<p>Extract the source ZIP to keep <code>BTSBM-presentation.qmd</code> and <code>styles.css</code> together for editing or rendering with Quarto. Open the compiled HTML in your browser to view the slides and worked output.</p>
 </div>
 
-  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
-    </nav></aside></div>
+  </main></div>
 
 
     <footer><div class="pkgdown-footer-left">

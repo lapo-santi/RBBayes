@@ -79,7 +79,7 @@
 <div class="section level3">
 <h3 id="quick-links">Quick Links<a class="anchor" aria-label="anchor" href="#quick-links"></a>
 </h3>
-<p>Start with the <a href="tutorial.html">Tutorial</a> for downloadable course code, R/RStudio setup, build tools, package installation and the working directory.</p>
+<p>Download the Quarto source or compiled slides from the <a href="tutorial.html">Tutorial</a>.</p>
 <p>For a complete overview of all functions, see the 👉 <a href="https://lapo-santi.github.io/RBBayes/reference/index.html">Function Reference</a> For a step-by-step example using tennis data, visit the 👉 <a href="https://lapo-santi.github.io/RBBayes/articles/getting-started.html">Getting Started Vignette</a></p>
 <hr>
 </div>
@@ -180,9 +180,21 @@
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"RBBayes"</span>, type <span class="op">=</span> <span class="st">"binary"</span><span class="op">)</span></span></code></pre></div>
 <p>On Linux, use <code>install.packages("RBBayes")</code> with the system build tools installed.</p>
 <div class="section level3">
-<h3 id="developer-installation">Developer installation<a class="anchor" aria-label="anchor" href="#developer-installation"></a>
+<h3 id="developer-build-from-source">Developer installation<a class="anchor" aria-label="anchor" href="#developer-build-from-source"></a>
 </h3>
-<p>Before the CRAN release, or to edit and rebuild the C++ code, follow the <a href="tutorial.html#developer-build-from-source">developer setup guide</a>.</p>
+<p>The GitHub installation compiles the C++ code. Install the build tools for your operating system before running the R commands below.</p>
+<ul>
+<li>
+<strong>macOS.</strong> Run <code>xcode-select --install</code> in Terminal.</li>
+<li>
+<strong>Windows.</strong> Install <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools for your R version</a>, then restart RStudio.</li>
+<li>
+<strong>Linux.</strong> Install the C/C++ build tools and R development headers. On Debian and Ubuntu, install <code>build-essential</code> and <code>r-base-dev</code>.</li>
+</ul>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"lapo-santi/RBBayes"</span>, upgrade <span class="op">=</span> <span class="st">"never"</span><span class="op">)</span></span></code></pre></div>
+<p>To edit the C++ code, clone the repository, edit <code>src/</code>, then run <code>remotes::install_local(".", upgrade = "never")</code> from the repository root.</p>
 <hr>
 </div>
 </div>
@@ -190,7 +202,7 @@
 <h2 id="minimal-example">Minimal Example<a class="anchor" aria-label="anchor" href="#minimal-example"></a>
 </h2>
 <p>Let’s fit the BT–SBM with a Gnedin prior on 2017 ATP season data:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># prepare the 2017 season</span></span>
 <span><span class="va">wins</span> <span class="op">&lt;-</span> <span class="va">ATP_2000_2025</span><span class="op">$</span><span class="va">`2017`</span><span class="op">$</span><span class="va">Y_ij</span></span>
 <span><span class="va">pairwise</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/as_bt_data.html">as_bt_data</a></span><span class="op">(</span><span class="va">wins</span><span class="op">)</span></span>
